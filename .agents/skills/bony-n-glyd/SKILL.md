@@ -63,7 +63,7 @@ single `invoke_subagent` call. Reuse the same two conversation IDs with
 
 ### Step 0 — Spawn Both Subagents
 
-1. Call `define_subagent` for `bony` and `glyd` using the configurations above.
+1. Call `define_subagent` for `bony` and `glyd` using the configurations above — if `bony` and `glyd` are already defined in the current conversation, skip `define_subagent` and reuse those definitions directly.
 2. Call `invoke_subagent` in parallel with BOTH subagents (`Model: "inherit"`, `Workspace: "inherit"`):
    - **`glyd`**: Instruct Glyd to start **Step 1** immediately (pass the workspace path and artifact/scratch path for screenshots).
    - **`bony`**: Instruct Bony to onboard on the codebase — read the repo structure, core files, and deployment configuration (e.g., GitHub Pages, CI workflows, README) so Bony is ready for Step 2, **without modifying any files yet**.
