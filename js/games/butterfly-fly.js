@@ -2,7 +2,7 @@
  * Oyun 2: 🦋 Kelebekle Uç
  * Mor kelebek kanatlı Ece gökyüzünde yumuşakça süzülür, gökkuşağı halkalarından geçer ve yıldız toplar.
  */
-import { drawCloud, drawSpriteCenter, drawStar } from '../engine.js?v=5';
+import { drawCloud, drawSpriteCenter, drawStar } from '../engine.js?v=6';
 
 export class ButterflyFlyGame {
   constructor(hooks) {

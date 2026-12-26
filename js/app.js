@@ -1,23 +1,24 @@
 /**
  * Ece'nin Oyun Dünyası — Ana Uygulama Kontrolcüsü
  */
-import { sound } from './audio.js?v=5';
-import { getCharacter } from './characters.js?v=5';
-import { GameEngine, isInteractiveTarget, loadSprites } from './engine.js?v=5';
-import { ButterflyFlyGame } from './games/butterfly-fly.js?v=5';
-import { ForestJumpGame } from './games/forest-jump.js?v=5';
-import { RainbowTowerGame } from './games/rainbow-tower.js?v=5';
-import { SpacePlanetsGame } from './games/space-planets.js?v=5';
-import { StarFishingGame } from './games/star-fishing.js?v=5';
-import { StarRoadGame } from './games/star-road.js?v=5';
+import { sound } from './audio.js?v=6';
+import { getCharacter } from './characters.js?v=6';
+import { GameEngine, isInteractiveTarget, loadSprites } from './engine.js?v=6';
+import { ButterflyFlyGame } from './games/butterfly-fly.js?v=6';
+import { ForestJumpGame } from './games/forest-jump.js?v=6';
+import { RainbowTowerGame } from './games/rainbow-tower.js?v=6';
+import { SpacePlanetsGame } from './games/space-planets.js?v=6';
+import { StarFishingGame } from './games/star-fishing.js?v=6';
+import { StarRoadGame } from './games/star-road.js?v=6';
 import {
   STICKERS,
   addStars,
   getState,
+  resetProgress,
   setCharacter,
   setMode,
   setSoundEnabled,
-} from './storage.js?v=5';
+} from './storage.js?v=6';
 
 const GAME_META = {
   forest: { title: 'Ormanda Zıpla', hint: 'Zıplamak için Boşluk veya Dokun! (2x = Kelebek Çırpışı)' },
@@ -67,6 +68,10 @@ const els = {
   toast: document.getElementById('celebration-toast'),
   toastEmoji: document.getElementById('toast-emoji'),
   toastText: document.getElementById('toast-text'),
+  resetProgressBtn: document.getElementById('reset-progress-btn'),
+  resetDialog: document.getElementById('reset-dialog'),
+  resetStarsCount: document.getElementById('reset-stars-count'),
+  resetStickersCount: document.getElementById('reset-stickers-count'),
 };
 
 let spritesByChar = {};
@@ -345,17 +350,27 @@ function renderStickers() {
 }
 
 function setupDialogLightDismiss(dialog) {
+  if (!dialog) return;
   // closedby="any" desteklemeyen tarayıcılar (ör. Safari) için fallback
   if (!('closedBy' in HTMLDialogElement.prototype)) {
-    dialog.addEventListener('click', (event) => {
-      if (event.target !== dialog) return;
+    const isOutside = (event) => {
       const rect = dialog.getBoundingClientRect();
-      const inside =
-        rect.top <= event.clientY &&
-        event.clientY <= rect.top + rect.height &&
-        rect.left <= event.clientX &&
-        event.clientX <= rect.left + rect.width;
-      if (!inside) dialog.close();
+      return (
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom
+      );
+    };
+    let pressedOutside = false;
+    dialog.addEventListener('pointerdown', (event) => {
+      pressedOutside = isOutside(event);
+    });
+    dialog.addEventListener('pointerup', (event) => {
+      if (pressedOutside && isOutside(event)) {
+        dialog.close();
+      }
+      pressedOutside = false;
     });
   }
 }
@@ -499,7 +514,38 @@ function initEvents() {
     });
   });
 
+  if (els.resetProgressBtn && els.resetDialog) {
+    els.resetProgressBtn.addEventListener('click', () => {
+      const st = getState();
+      sound.unlock();
+      sound.playTap();
+      if (els.resetStarsCount) {
+        els.resetStarsCount.textContent = String(st.totalStars);
+      }
+      if (els.resetStickersCount) {
+        els.resetStickersCount.textContent = `${st.unlockedStickers.length}/${STICKERS.length}`;
+      }
+      els.resetDialog.returnValue = '';
+      els.resetDialog.showModal();
+    });
+
+    els.resetDialog.addEventListener('close', () => {
+      const choice = els.resetDialog.returnValue;
+      els.resetDialog.returnValue = '';
+      if (choice === 'confirm') {
+        resetProgress();
+        syncCounters();
+        if (els.stickersDialog && els.stickersDialog.open) {
+          renderStickers();
+        }
+        sound.playTap();
+        showToast('✨', 'Yıldızlar ve kupalar sıfırlandı!');
+      }
+    });
+  }
+
   setupDialogLightDismiss(els.stickersDialog);
+  setupDialogLightDismiss(els.resetDialog);
 }
 
 async function boot() {

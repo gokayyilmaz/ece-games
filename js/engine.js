@@ -1,7 +1,7 @@
 /**
  * Ece'nin Oyun Dünyası — Ortak Oyun Motoru, Görsel Yükleyici & Parçacık Sistemi
  */
-import { CHARACTERS } from './characters.js?v=5';
+import { CHARACTERS } from './characters.js?v=6';
 
 const INTERACTIVE_CONTROL_SELECTOR =
   'button, a[href], input, select, textarea, summary, [role="button"], [role="radio"]';
@@ -193,7 +193,7 @@ export class ParticleSystem {
       } else if (p.kind === 'heart') {
         drawHeart(ctx, 0, 0, p.size * 1.1, p.color);
       } else if (p.kind === 'text') {
-        ctx.font = `700 ${p.size}px 'Fredoka', ui-rounded, sans-serif`;
+        ctx.font = `700 ${p.size}px 'Baloo 2', ui-rounded, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.lineWidth = 6;

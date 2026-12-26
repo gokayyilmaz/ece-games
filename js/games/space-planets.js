@@ -2,7 +2,7 @@
  * Oyun 6: 🪐 Uzay Gezegenleri
  * Ece/Aziz cam uzay kaskıyla şeker gezegenlerin etrafında döner, altın köprü parladığında fırlayıp yıldız toplar!
  */
-import { drawSpriteBottom, drawStar } from '../engine.js?v=5';
+import { drawSpriteBottom, drawStar } from '../engine.js?v=6';
 
 const PLANET_THEMES = [
   { main: '#f9a8d4', shade: '#ec4899', spot: '#fce7f3', ring: '#fde047' },

@@ -5,11 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Ece'nin Oyun Dünyası ✨</title>
   <meta name="description" content="4 yaşındaki çocuklar için tek tuş ve mobil dokunmatikle oynanabilen 6 sevimli mini oyun!">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='50' font-size='48'%3E%F0%9F%A6%8B%3C/text%3E%3C/svg%3E">
+  <meta name="theme-color" content="#ffd6ec">
+  <link rel="icon" href="favicon.ico?v=6" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png?v=6">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png?v=6">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=6">
+  <link rel="manifest" href="site.webmanifest?v=6">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=5">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
   <!-- Arka plan süsleri -->
@@ -191,6 +196,13 @@
           </div>
         </button>
       </div>
+
+      <div class="hub-settings">
+        <button id="reset-progress-btn" class="reset-settings-btn" type="button">
+          <span aria-hidden="true">⚙️</span>
+          <span>Yıldızları ve Kupaları Sıfırla</span>
+        </button>
+      </div>
     </section>
 
     <!-- OYUN EKRANI -->
@@ -249,6 +261,27 @@
     </div>
   </dialog>
 
-  <script type="module" src="js/app.js?v=5"></script>
+  <!-- İlerlemeyi Sıfırlama Onay Modalı -->
+  <dialog id="reset-dialog" class="modal-dialog reset-dialog" closedby="any" aria-labelledby="reset-title" aria-describedby="reset-desc">
+    <div class="modal-inner">
+      <div class="modal-header">
+        <h2 id="reset-title">⚙️ İlerlemeyi Sıfırla</h2>
+        <button class="modal-close" type="button" data-close-dialog="reset-dialog" aria-label="Kapat">✕</button>
+      </div>
+      <p id="reset-desc" class="modal-subtitle">
+        Toplanan tüm yıldızlar, oyun rekorları ve açılan kupalar sıfırlanacak. Emin misin?
+      </p>
+      <div class="reset-summary" id="reset-summary" aria-live="polite">
+        <span class="reset-stat">⭐ <strong id="reset-stars-count">0</strong> Yıldız</span>
+        <span class="reset-stat">🏆 <strong id="reset-stickers-count">0/9</strong> Kupa</span>
+      </div>
+      <form method="dialog" class="modal-actions">
+        <button class="big-btn btn-secondary" type="submit" value="cancel" autofocus>Vazgeç</button>
+        <button class="big-btn btn-danger" type="submit" value="confirm">🔄 Evet, Sıfırla</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/app.js?v=6"></script>
 </body>
 </html>

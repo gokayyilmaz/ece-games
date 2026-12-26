@@ -2,7 +2,7 @@
  * Oyun 1: 🌿 Ormanda Zıpla
  * Ece masal ormanında koşar, tek tuş/dokunuşla zıplar (havada 1 kez kelebek çırpışı çift zıplama!).
  */
-import { drawButterfly, drawCloud, drawSpriteBottom, drawStar } from '../engine.js?v=5';
+import { drawButterfly, drawCloud, drawSpriteBottom, drawStar } from '../engine.js?v=6';
 
 export class ForestJumpGame {
   constructor(hooks) {

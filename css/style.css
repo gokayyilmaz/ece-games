@@ -19,7 +19,7 @@
   --radius-lg: 22px;
   --radius-pill: 999px;
   --target-size: 44px;
-  --font-main: 'Fredoka', 'Nunito', 'SF Pro Rounded', ui-rounded, 'Comic Sans MS', system-ui, sans-serif;
+  --font-main: 'Baloo 2', 'SF Pro Rounded', ui-rounded, system-ui, sans-serif;
 }
 
 @media (pointer: coarse) {
@@ -930,6 +930,55 @@ body.char-aziz .hint-chip kbd {
   color: var(--ink);
 }
 
+.btn-danger {
+  background: linear-gradient(135deg, #ff6b8b, #e11d48);
+  color: #fff;
+}
+
+.big-btn:focus-visible,
+.modal-close:focus-visible,
+.reset-settings-btn:focus-visible {
+  outline: 4px solid var(--purple);
+  outline-offset: 2px;
+}
+
+/* Ana Sayfa Sıfırlama Ayarı */
+.hub-settings {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 0.25rem;
+}
+
+.reset-settings-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-block-size: var(--target-size);
+  padding: 0.45rem 1.1rem;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+
+.reset-settings-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--ink);
+}
+
+.reset-settings-btn:active {
+  transform: scale(0.96);
+}
+
 /* Kutlama Toast */
 .celebration-toast {
   position: fixed;
@@ -972,9 +1021,51 @@ body.char-aziz .hint-chip kbd {
   overflow: auto;
 }
 
+.modal-dialog:modal {
+  overscroll-behavior: contain;
+}
+
 .modal-dialog::backdrop {
   background: rgba(71, 45, 92, 0.42);
   backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.reset-dialog {
+  width: min(460px, calc(100vw - 1.5rem));
+}
+
+.reset-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+}
+
+.reset-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.9);
+  border: 2px solid rgba(155, 109, 255, 0.2);
+  color: var(--ink);
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.modal-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.modal-actions .big-btn {
+  width: 100%;
+  font-size: 1.05rem;
+  padding: 0.65rem 1rem;
 }
 
 .modal-inner {
@@ -1221,5 +1312,9 @@ body.char-aziz .hint-chip kbd {
 
   .mode-icon {
     font-size: 0.96rem;
+  }
+
+  .modal-actions {
+    grid-template-columns: 1fr;
   }
 }

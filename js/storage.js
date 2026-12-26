@@ -115,3 +115,14 @@ export function addStars(gameKey, count, currentRunScore) {
   save();
   return newlyUnlocked;
 }
+
+/**
+ * Toplanan yıldızları, oyun rekorlarını ve açılan kupaları/çıkartmaları sıfırlar.
+ * Karakter, oyun modu ve ses tercihlerini korur.
+ */
+export function resetProgress() {
+  state.totalStars = 0;
+  state.bestScores = structuredClone(DEFAULT_STATE.bestScores);
+  state.unlockedStickers = [];
+  save();
+}

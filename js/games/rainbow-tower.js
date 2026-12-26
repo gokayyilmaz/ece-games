@@ -2,7 +2,7 @@
  * Oyun 3: 🌈 Gökkuşağı Kulesi
  * Yukarıda yavaşça sallanan renkli blokları tek tuş/dokunuşla üst üste bırak!
  */
-import { drawCloud, drawRoundedRect, drawSpriteBottom, drawStar, lerpColor } from '../engine.js?v=5';
+import { drawCloud, drawRoundedRect, drawSpriteBottom, drawStar, lerpColor } from '../engine.js?v=6';
 
 const BLOCK_COLORS = [
   { top: '#ff85b3', side: '#f45b92' },
@@ -407,7 +407,7 @@ export class RainbowTowerGame {
 
     if (isBase) {
       ctx.fillStyle = '#fff';
-      ctx.font = `700 14px 'Fredoka', ui-rounded, sans-serif`;
+      ctx.font = `700 14px 'Baloo 2', ui-rounded, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('BAŞLA ✨', b.x, y + b.h * 0.48);
