@@ -107,10 +107,32 @@ class SoundManager {
   }
 
   stopMusic() {
+    this.musicPlaying = false;
     if (this.musicTimer) {
       window.clearTimeout(this.musicTimer);
       this.musicTimer = null;
     }
+  }
+
+  pauseMusic() {
+    if (this.musicTimer) {
+      window.clearTimeout(this.musicTimer);
+      this.musicTimer = null;
+    }
+  }
+
+  resumeMusic() {
+    if (!this.soundEnabled || !this.musicPlaying) return;
+    this.unlock();
+    this._startMusicLoop();
+  }
+
+  playGiggle() {
+    this.unlock();
+    const notes = [659.25, 880.0, 1046.5, 1318.5];
+    notes.forEach((n, i) => {
+      this._tone(n, { type: 'sine', start: i * 0.055, duration: 0.16, gain: 0.12, slideTo: n * 1.06 });
+    });
   }
 
   playTap() {

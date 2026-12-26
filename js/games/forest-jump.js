@@ -19,6 +19,8 @@ export class ForestJumpGame {
     this.ended = false;
     this.invuln = 0;
     this.boinkTimer = 0;
+    this.landTimer = 0;
+    this.jumpBuffer = 0;
     this.scroll = 0;
     this.speed = 215;
     this.spawnTimer = 1.1;
@@ -26,6 +28,7 @@ export class ForestJumpGame {
     this.obstacles = [];
     this.collectibles = [];
     this.clouds = [];
+    this.trees = [];
     this.flowers = [];
 
     this.eceH = this._calcEceHeight();
@@ -41,6 +44,14 @@ export class ForestJumpGame {
         y: 65 + Math.random() * (this.h * 0.28),
         s: 0.6 + Math.random() * 0.6,
         sp: 18 + Math.random() * 18,
+      });
+    }
+    const treeColors = ['#52b788', '#74c69d', '#40916c'];
+    for (let i = 0; i < 7; i++) {
+      this.trees.push({
+        x: (i / 7) * (this.w + 260) + Math.random() * 80,
+        s: 0.72 + Math.random() * 0.55,
+        color: treeColors[i % treeColors.length],
       });
     }
     const flowerColors = ['#ff85c0', '#ffd94a', '#c084fc', '#ffffff', '#ff9f43'];
@@ -75,19 +86,28 @@ export class ForestJumpGame {
   onAction() {
     if (this.ended) return;
     if (this.jumpsLeft > 0) {
-      const isDouble = this.jumpsLeft === 1;
-      const jumpPower = Math.max(540, this.h * 0.92);
-      this.vy = isDouble ? jumpPower * 0.88 : jumpPower;
-      this.jumpsLeft -= 1;
-      this.hooks.sound.playJump(isDouble);
-      const footY = this.groundY - this.eceY;
-      this.hooks.particles.burst(
-        this.eceX,
-        footY - (isDouble ? 24 : 6),
-        isDouble ? 10 : 7,
-        isDouble ? 'purple' : 'puff'
-      );
+      this._doJump();
+    } else {
+      // Yere değmeden hemen önce basılırsa tampona al (4 yaş ergonomisi)
+      this.jumpBuffer = 0.16;
     }
+  }
+
+  _doJump() {
+    const isDouble = this.jumpsLeft === 1;
+    const jumpPower = Math.max(540, this.h * 0.92);
+    this.vy = isDouble ? jumpPower * 0.88 : jumpPower;
+    this.jumpsLeft -= 1;
+    this.jumpBuffer = 0;
+    this.landTimer = 0;
+    this.hooks.sound.playJump(isDouble);
+    const footY = this.groundY - this.eceY;
+    this.hooks.particles.burst(
+      this.eceX,
+      footY - (isDouble ? 24 : 6),
+      isDouble ? 10 : 7,
+      isDouble ? 'purple' : 'puff'
+    );
   }
 
   update(dt) {
@@ -101,6 +121,8 @@ export class ForestJumpGame {
 
     if (this.invuln > 0) this.invuln -= dt;
     if (this.boinkTimer > 0) this.boinkTimer -= dt;
+    if (this.landTimer > 0) this.landTimer -= dt;
+    if (this.jumpBuffer > 0) this.jumpBuffer -= dt;
 
     // Fizik (yumuşak, süzülen yerçekimi)
     const gravity = Math.max(1220, this.h * 1.98);
@@ -111,15 +133,26 @@ export class ForestJumpGame {
         this.eceY = 0;
         this.vy = 0;
         this.jumpsLeft = 2;
+        this.landTimer = 0.16;
+        this.hooks.particles.burst(this.eceX, this.groundY - 2, 5, 'puff');
+        if (this.jumpBuffer > 0) {
+          this._doJump();
+        }
       }
     }
 
-    // Bulut & çiçek paralaksı
+    // Bulut, ağaç & çiçek paralaksı
     for (const c of this.clouds) {
       c.x -= c.sp * dt;
       if (c.x < -120) {
         c.x = this.w + 100 + Math.random() * 140;
         c.y = 65 + Math.random() * (this.h * 0.28);
+      }
+    }
+    for (const t of this.trees) {
+      t.x -= this.speed * 0.35 * dt;
+      if (t.x < -90) {
+        t.x = this.w + 90 + Math.random() * 120;
       }
     }
     for (const f of this.flowers) {
@@ -160,15 +193,18 @@ export class ForestJumpGame {
           value: 2,
         });
       } else {
-        // 2-3'lü kolay yıldız yayı
+        // 2-3'lü kolay yıldız yayı (mantarların içine gömülmez)
         const count = Math.random() < 0.55 ? 3 : 2;
+        const spawnX = this.w + 60;
+        const nearObs = this.obstacles.some((o) => Math.abs(o.x - spawnX) < 120);
+        const safeBaseH = nearObs ? Math.max(baseH, 92) : baseH;
         for (let i = 0; i < count; i++) {
           const arcOffset = i === 1 && count === 3 ? 28 : 0;
           this.collectibles.push({
             kind: 'star',
-            x: this.w + 60 + i * 54,
-            baseY: this.groundY - baseH - arcOffset,
-            y: this.groundY - baseH - arcOffset,
+            x: spawnX + i * 54,
+            baseY: this.groundY - safeBaseH - arcOffset,
+            y: this.groundY - safeBaseH - arcOffset,
             phase: i * 0.7,
             value: 1,
           });
@@ -298,6 +334,8 @@ export class ForestJumpGame {
     ctx.fillStyle = '#a16207';
     ctx.beginPath();
     ctx.arc(-13, -6, 3.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
     ctx.arc(13, -6, 3.8, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = '#a16207';
@@ -317,6 +355,11 @@ export class ForestJumpGame {
     this._drawHills(ctx, groundY, this.scroll * 0.15, 260, 74, '#9be7a8', 0);
     // Yakın tepeler (paralaks 2)
     this._drawHills(ctx, groundY, this.scroll * 0.35, 200, 48, '#6fd487', 1.4);
+
+    // Masal ağaçları (orta plan)
+    for (const t of this.trees) {
+      this._drawTree(ctx, t.x, groundY - 4, t.s, t.color);
+    }
 
     // Çimen & Toprak zemin
     ctx.fillStyle = '#53c26e';
@@ -370,8 +413,9 @@ export class ForestJumpGame {
     const wobble = this.boinkTimer > 0 ? Math.sin(this.time * 40) * 0.14 : 0;
     const runBob = inAir ? 0 : Math.abs(Math.sin(this.time * 9)) * 9;
     const runTilt = inAir ? 0 : Math.sin(this.time * 9) * 0.055;
-    const squashX = inAir ? 1 : 1 + Math.cos(this.time * 18) * 0.03;
-    const squashY = inAir ? 1 : 1 - Math.cos(this.time * 18) * 0.03;
+    const landSquash = this.landTimer > 0 ? Math.sin((this.landTimer / 0.16) * Math.PI) * 0.14 : 0;
+    const squashX = inAir ? 1 : 1 + Math.cos(this.time * 18) * 0.03 + landSquash;
+    const squashY = inAir ? 1 : 1 - Math.cos(this.time * 18) * 0.03 - landSquash;
     const blink = this.invuln > 0 && Math.floor(this.invuln * 10) % 2 === 0 ? 0.5 : 1;
 
     drawSpriteBottom(ctx, sprite, this.eceX, groundY - this.eceY - runBob, this.eceH, {
@@ -380,6 +424,27 @@ export class ForestJumpGame {
       scaleY: squashY,
       alpha: blink,
     });
+  }
+
+  _drawTree(ctx, x, groundY, scale, color) {
+    ctx.save();
+    ctx.translate(x, groundY);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = '#9c6644';
+    ctx.beginPath();
+    ctx.roundRect(-9, -46, 18, 48, 6);
+    ctx.fill();
+    ctx.fillStyle = color;
+    for (const [cx, cy, r] of [[0, -68, 34], [-22, -52, 24], [22, -52, 24]]) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    ctx.beginPath();
+    ctx.arc(-10, -78, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
 
   _drawHills(ctx, groundY, offset, period, amp, color, phase) {
@@ -415,15 +480,21 @@ export class ForestJumpGame {
     ctx.stroke();
     // Beyaz benekler
     ctx.fillStyle = '#fff';
-    ctx.beginPath();
-    ctx.arc(-size * 0.18, -size * 0.65, size * 0.09, 0, Math.PI * 2);
-    ctx.arc(size * 0.18, -size * 0.6, size * 0.08, 0, Math.PI * 2);
-    ctx.arc(0, -size * 0.8, size * 0.07, 0, Math.PI * 2);
-    ctx.fill();
+    for (const [sx, sy, sr] of [
+      [-size * 0.18, -size * 0.65, size * 0.09],
+      [size * 0.18, -size * 0.6, size * 0.08],
+      [0, -size * 0.8, size * 0.07],
+    ]) {
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      ctx.fill();
+    }
     // Sevimli gözler
     ctx.fillStyle = '#4e342e';
     ctx.beginPath();
     ctx.arc(-size * 0.07, -size * 0.24, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
     ctx.arc(size * 0.07, -size * 0.24, 2.8, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();

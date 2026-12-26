@@ -2,7 +2,7 @@
  * Oyun 3: 🌈 Gökkuşağı Kulesi
  * Yukarıda yavaşça sallanan renkli blokları tek tuş/dokunuşla üst üste bırak!
  */
-import { drawCloud, drawRoundedRect, drawSpriteBottom, drawStar } from '../engine.js';
+import { drawCloud, drawRoundedRect, drawSpriteBottom, drawStar, lerpColor } from '../engine.js';
 
 const BLOCK_COLORS = [
   { top: '#ff85b3', side: '#f45b92' },
@@ -82,7 +82,10 @@ export class RainbowTowerGame {
   _spawnSwingBlock() {
     const top = this.blocks[this.blocks.length - 1];
     const width = Math.max(this.minW, top.w);
-    const swingY = top.y - this.blockH - Math.max(165, this.h * 0.28);
+    const gap = Math.max(150, Math.min(220, this.h * 0.26));
+    const swingY = top.y - this.blockH - gap;
+    // Mobil dar ekranlarda bloğun kenardan taşmasını engelle
+    const safeAmp = Math.max(48, Math.min(this.w * 0.32, this.w / 2 - width / 2 - 16));
     this.swingBlock = {
       x: this.w / 2,
       y: swingY,
@@ -90,8 +93,8 @@ export class RainbowTowerGame {
       h: this.blockH,
       colorIdx: this.blocks.length % BLOCK_COLORS.length,
       phase: Math.random() * Math.PI * 2,
-      speed: Math.min(2.35, 1.35 + this.blocks.length * 0.04),
-      amp: Math.min(this.w * 0.34, 210),
+      speed: Math.min(2.3, 1.32 + this.blocks.length * 0.04),
+      amp: safeAmp,
     };
   }
 
@@ -133,10 +136,11 @@ export class RainbowTowerGame {
       }
     }
 
-    // Yumuşak kamera yükselmesi
+    // Yumuşak kamera yükselmesi (üstteki sallanan blok HUD altına saklanmaz)
     const top = this.blocks[this.blocks.length - 1];
-    const desiredScreenTop = this.h * 0.66;
-    this.targetCameraY = Math.max(0, desiredScreenTop - top.y);
+    const desiredScreenTop = this.h * 0.68;
+    const minNeededForSwing = this.swingBlock ? 172 - this.swingBlock.y : 0;
+    this.targetCameraY = Math.max(0, desiredScreenTop - top.y, minNeededForSwing);
     this.cameraY += (this.targetCameraY - this.cameraY) * Math.min(1, dt * 4.5);
   }
 
@@ -208,38 +212,59 @@ export class RainbowTowerGame {
 
   draw(ctx) {
     const { w, h } = this;
-    // Yükseldikçe gökyüzü masalsı akşam/yıldızlı uzaya döner!
-    const heightRatio = Math.min(1, this.cameraY / 900);
+    // Yükseldikçe gökyüzü yumuşak geçişle masalsı günbatımından yıldızlı geceye döner
+    const heightRatio = Math.min(1, this.cameraY / 1000);
+    const topColor =
+      heightRatio < 0.5
+        ? lerpColor('#8ad8ff', '#a78bfa', heightRatio * 2)
+        : lerpColor('#a78bfa', '#5b3cc4', (heightRatio - 0.5) * 2);
+    const botColor =
+      heightRatio < 0.5
+        ? lerpColor('#ffe4f2', '#fbcfe8', heightRatio * 2)
+        : lerpColor('#fbcfe8', '#c084fc', (heightRatio - 0.5) * 2);
     const sky = ctx.createLinearGradient(0, 0, 0, h);
-    if (heightRatio < 0.5) {
-      sky.addColorStop(0, '#8ad8ff');
-      sky.addColorStop(1, '#ffe4f2');
-    } else {
-      sky.addColorStop(0, '#7c5cff');
-      sky.addColorStop(0.55, '#d8b4fe');
-      sky.addColorStop(1, '#ffd6ec');
-    }
+    sky.addColorStop(0, topColor);
+    sky.addColorStop(1, botColor);
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, w, h);
 
-    // Yıldızlar (yükseldikçe belirginleşir)
-    if (heightRatio > 0.25) {
+    // Yıldızlar ve sevimli hilal ay (yükseldikçe belirginleşir)
+    if (heightRatio > 0.18) {
       ctx.save();
-      ctx.globalAlpha = Math.min(0.85, (heightRatio - 0.2) * 1.1);
+      ctx.globalAlpha = Math.min(0.9, (heightRatio - 0.18) * 1.25);
       for (const s of this.bgStars) {
         drawStar(ctx, s.x, s.y, 4, s.s * (0.9 + Math.sin(this.time * 3 + s.p) * 0.2), s.s * 0.4, '#fff9c4');
       }
+      ctx.restore();
+    }
+    if (heightRatio > 0.45) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(0.95, (heightRatio - 0.45) * 2);
+      const mx = w * 0.82;
+      const my = h * 0.2;
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(mx, my, 32, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = topColor;
+      ctx.beginPath();
+      ctx.arc(mx - 12, my - 6, 26, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     }
 
     ctx.save();
     ctx.translate(0, this.cameraY);
 
-    // Arka plan bulutları
-    drawCloud(ctx, w * 0.16, this.baseY - 180, 0.9);
-    drawCloud(ctx, w * 0.84, this.baseY - 280, 1.1);
-    drawCloud(ctx, w * 0.22, this.baseY - 520, 1.0);
-    drawCloud(ctx, w * 0.78, this.baseY - 720, 0.95);
+    // Sonsuz yükseklik bulutları (her katta canlı gökyüzü)
+    const minBand = Math.floor((-this.cameraY - 120) / 240);
+    const maxBand = Math.ceil((h - this.cameraY + 120) / 240);
+    for (let band = minBand; band <= maxBand; band++) {
+      const cy = band * 240 + 80;
+      const cx = band % 2 === 0 ? w * 0.16 : w * 0.82;
+      const drift = Math.sin(this.time * 0.5 + band) * 18;
+      drawCloud(ctx, cx + drift, cy, 0.85 + (Math.abs(band) % 3) * 0.12, 'rgba(255,255,255,0.72)');
+    }
 
     // Çimen taban
     ctx.fillStyle = '#5ed179';
@@ -259,9 +284,27 @@ export class RainbowTowerGame {
     const eceSprite = this.eceJumpTimer > 0 ? this.hooks.sprites.jump : this.hooks.sprites.idle;
     drawSpriteBottom(ctx, eceSprite, top.x, top.y - jumpArc, eceH);
 
-    // Sallanan blok + tutan sevimli balon/ip
+    // Sallanan blok + tutan sevimli bulut + 4 yaş hizalama parıltısı
     if (this.swingBlock) {
       const sb = this.swingBlock;
+      const aligned = Math.abs(sb.x - top.x) <= 22;
+      if (aligned) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 241, 118, 0.9)';
+        ctx.lineWidth = 4;
+        ctx.setLineDash([8, 8]);
+        ctx.beginPath();
+        ctx.moveTo(sb.x, sb.y + sb.h);
+        ctx.lineTo(sb.x, top.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.shadowColor = '#fde047';
+        ctx.shadowBlur = 22;
+        ctx.fillStyle = 'rgba(255, 249, 196, 0.45)';
+        drawRoundedRect(ctx, sb.x - sb.w / 2 - 8, sb.y - 8, sb.w + 16, sb.h + 16, 18);
+        ctx.fill();
+        ctx.restore();
+      }
       ctx.strokeStyle = 'rgba(255,255,255,0.9)';
       ctx.lineWidth = 3;
       ctx.setLineDash([6, 6]);

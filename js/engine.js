@@ -207,10 +207,12 @@ export function drawCloud(ctx, x, y, scale = 1, color = 'rgba(255, 255, 255, 0.9
   ctx.translate(x, y);
   ctx.scale(scale, scale);
   ctx.fillStyle = color;
+  for (const [cx, cy, r] of [[-28, 8, 22], [0, -6, 30], [30, 8, 24]]) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.beginPath();
-  ctx.arc(-28, 8, 22, 0, Math.PI * 2);
-  ctx.arc(0, -6, 30, 0, Math.PI * 2);
-  ctx.arc(30, 8, 24, 0, Math.PI * 2);
   ctx.roundRect(-42, 4, 86, 26, 12);
   ctx.fill();
   ctx.restore();
@@ -306,16 +308,34 @@ export function drawSpriteCenter(ctx, img, cx, cy, targetHeight, { rotation = 0,
   ctx.restore();
 }
 
+export function lerpColor(hexA, hexB, t) {
+  const clamp = Math.max(0, Math.min(1, t));
+  const a = parseInt(hexA.slice(1), 16);
+  const b = parseInt(hexB.slice(1), 16);
+  const ar = (a >> 16) & 255;
+  const ag = (a >> 8) & 255;
+  const ab = a & 255;
+  const br = (b >> 16) & 255;
+  const bg = (b >> 8) & 255;
+  const bb = b & 255;
+  const r = Math.round(ar + (br - ar) * clamp);
+  const g = Math.round(ag + (bg - ag) * clamp);
+  const bl = Math.round(ab + (bb - ab) * clamp);
+  return `rgb(${r}, ${g}, ${bl})`;
+}
+
 export class GameEngine {
-  constructor(canvas, { onAction, onResize }) {
+  constructor(canvas, { onAction, onResize, onVisibilityChange }) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.onAction = onAction;
     this.onResize = onResize;
+    this.onVisibilityChange = onVisibilityChange;
     this.width = window.innerWidth;
     this.height = window.innerHeight;
     this.dpr = 1;
     this.running = false;
+    this.paused = false;
     this.rafId = 0;
     this.lastTime = 0;
     this.currentGame = null;
@@ -324,12 +344,28 @@ export class GameEngine {
     this._handleResize = this._handleResize.bind(this);
     this._handleKeyDown = this._handleKeyDown.bind(this);
     this._handlePointerDown = this._handlePointerDown.bind(this);
+    this._handleVisibility = this._handleVisibility.bind(this);
     this._loop = this._loop.bind(this);
 
     window.addEventListener('resize', this._handleResize);
     window.addEventListener('keydown', this._handleKeyDown, { passive: false });
+    document.addEventListener('visibilitychange', this._handleVisibility);
     this.canvas.addEventListener('pointerdown', this._handlePointerDown, { passive: false });
     this._handleResize();
+  }
+
+  setPaused(paused) {
+    this.paused = Boolean(paused);
+    if (!this.paused) {
+      this.lastTime = performance.now();
+    }
+  }
+
+  _handleVisibility() {
+    this.lastTime = performance.now();
+    if (this.onVisibilityChange) {
+      this.onVisibilityChange(document.hidden);
+    }
   }
 
   _handleResize() {
@@ -346,7 +382,7 @@ export class GameEngine {
   }
 
   _handleKeyDown(e) {
-    if (!this.running) return;
+    if (!this.running || this.paused) return;
     // Modal açıksa tuşları oyuna gönderme
     if (document.querySelector('dialog[open]')) return;
     if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'Enter') {
@@ -360,7 +396,7 @@ export class GameEngine {
   }
 
   _handlePointerDown(e) {
-    if (!this.running) return;
+    if (!this.running || this.paused) return;
     if (document.querySelector('dialog[open]')) return;
     e.preventDefault();
     if (this.onAction) this.onAction();
@@ -372,6 +408,7 @@ export class GameEngine {
   start(game) {
     this.particles.clear();
     this.currentGame = game;
+    this.paused = false;
     this.running = true;
     this._handleResize();
     if (game.init) game.init(this.width, this.height);
@@ -382,17 +419,22 @@ export class GameEngine {
 
   stop() {
     this.running = false;
+    this.paused = false;
     cancelAnimationFrame(this.rafId);
     this.currentGame = null;
   }
 
   _loop(now) {
     if (!this.running || !this.currentGame) return;
-    const dt = Math.min((now - this.lastTime) / 1000, 0.05);
+    const isBlocked = this.paused || document.hidden || Boolean(document.querySelector('dialog[open]'));
+    const rawDt = (now - this.lastTime) / 1000;
     this.lastTime = now;
 
-    if (this.currentGame.update) this.currentGame.update(dt);
-    this.particles.update(dt);
+    if (!isBlocked) {
+      const dt = Math.min(Math.max(0, rawDt), 0.05);
+      if (this.currentGame.update) this.currentGame.update(dt);
+      this.particles.update(dt);
+    }
 
     this.ctx.clearRect(0, 0, this.width, this.height);
     if (this.currentGame.draw) this.currentGame.draw(this.ctx);

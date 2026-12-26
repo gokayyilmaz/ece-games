@@ -82,18 +82,20 @@ body.in-game {
 }
 
 .bg-cloud.c1 {
-  width: 170px;
-  height: 54px;
-  top: 12%;
-  left: 6%;
+  width: 155px;
+  height: 46px;
+  top: 10%;
+  left: 3%;
+  opacity: 0.72;
   animation: drift 26s ease-in-out infinite alternate;
 }
 
 .bg-cloud.c2 {
-  width: 210px;
-  height: 62px;
-  top: 26%;
-  right: 5%;
+  width: 175px;
+  height: 48px;
+  top: 8%;
+  right: 3%;
+  opacity: 0.7;
   animation: drift 32s ease-in-out infinite alternate-reverse;
 }
 
@@ -214,6 +216,71 @@ body.in-game {
 
 .stickers-btn {
   background: linear-gradient(135deg, #fff3b0, #fff);
+}
+
+.stickers-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.08rem 0.48rem;
+  border-radius: var(--radius-pill);
+  background: rgba(155, 109, 255, 0.16);
+  color: var(--purple-dark);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.hero-ece-btn {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.hero-ece-btn:focus-visible {
+  outline: 4px solid var(--purple);
+  outline-offset: 4px;
+}
+
+@keyframes eceWaveBounce {
+  0% { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.12, 0.92) rotate(-6deg); }
+  55% { transform: scale(0.96, 1.08) rotate(6deg); }
+  80% { transform: scale(1.04) rotate(-3deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+.hero-ece.wave-bounce {
+  animation: eceWaveBounce 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-sparkle-pop {
+  position: absolute;
+  top: 12%;
+  right: 8%;
+  font-size: 1.5rem;
+  pointer-events: none;
+  animation: popFadeUp 0.85s ease-out forwards;
+}
+
+@keyframes popFadeUp {
+  0% { transform: translate(0, 0) scale(0.6); opacity: 1; }
+  100% { transform: translate(12px, -36px) scale(1.3); opacity: 0; }
+}
+
+.reset-btn.confirming {
+  background: #e11d48;
+  color: #fff;
+  border-style: solid;
+  border-color: #fff;
+  box-shadow: var(--shadow-sm);
 }
 
 .star-counter {
@@ -982,8 +1049,13 @@ main {
   }
 
   .pill-btn.icon-pill {
-    padding: 0;
-    font-size: 1.2rem;
+    padding: 0 0.55rem;
+    font-size: 1.15rem;
+  }
+
+  .stickers-count {
+    font-size: 0.78rem;
+    padding: 0.05rem 0.38rem;
   }
 
   .stickers-grid {

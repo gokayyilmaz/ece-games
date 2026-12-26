@@ -35,9 +35,12 @@ const els = {
   soundBtn: document.getElementById('sound-btn'),
   soundIcon: document.getElementById('sound-icon'),
   stickersBtn: document.getElementById('stickers-btn'),
+  stickersCount: document.getElementById('stickers-count'),
   stickersDialog: document.getElementById('stickers-dialog'),
   stickersGrid: document.getElementById('stickers-grid'),
   albumStars: document.getElementById('album-stars'),
+  heroEceBtn: document.getElementById('hero-ece-btn'),
+  heroEce: document.getElementById('hero-ece'),
   parentBtn: document.getElementById('parent-btn'),
   parentDialog: document.getElementById('parent-dialog'),
   modeStressfree: document.getElementById('mode-stressfree'),
@@ -64,14 +67,24 @@ let activeGameKey = null;
 let currentLives = 3;
 let previousBest = 0;
 let lastMilestone = 0;
+let roundEndedAt = 0;
 let hintTimeout = null;
 let toastTimeout = null;
+let resetConfirmTimeout = null;
+let resetArmed = false;
 
 const engine = new GameEngine(els.canvas, {
   onAction: () => {
     sound.unlock();
     if (!els.tapHint.hidden) {
       els.tapHint.hidden = true;
+    }
+  },
+  onVisibilityChange: (hidden) => {
+    if (hidden) {
+      sound.pauseMusic();
+    } else if (activeGameKey && !document.querySelector('dialog[open]') && els.roundOverlay.hidden) {
+      sound.resumeMusic();
     }
   },
 });
@@ -106,6 +119,8 @@ const gameHooks = {
     syncHudMode();
   },
   onGameOver: (finalScore) => {
+    roundEndedAt = performance.now();
+    sound.pauseMusic();
     sound.playFanfare();
     sound.speakPraise('Harika oynadın Ece!', true);
     els.roundScore.textContent = String(finalScore);
@@ -125,6 +140,9 @@ function syncCounters() {
   const st = getState();
   els.totalStars.textContent = String(st.totalStars);
   els.albumStars.textContent = String(st.totalStars);
+  if (els.stickersCount) {
+    els.stickersCount.textContent = `${st.unlockedStickers.length}/${STICKERS.length}`;
+  }
   els.bestForest.textContent = String(st.bestScores.forest || 0);
   els.bestButterfly.textContent = String(st.bestScores.butterfly || 0);
   els.bestTower.textContent = String(st.bestScores.tower || 0);
@@ -291,6 +309,10 @@ function initEvents() {
   els.stickersBtn.addEventListener('click', () => {
     sound.unlock();
     sound.playTap();
+    if (activeGameKey) {
+      engine.setPaused(true);
+      sound.pauseMusic();
+    }
     renderStickers();
     els.stickersDialog.showModal();
   });
@@ -298,8 +320,54 @@ function initEvents() {
   els.parentBtn.addEventListener('click', () => {
     sound.unlock();
     sound.playTap();
+    if (activeGameKey) {
+      engine.setPaused(true);
+      sound.pauseMusic();
+    }
     syncModeUI();
+    disarmResetButton();
     els.parentDialog.showModal();
+  });
+
+  [els.stickersDialog, els.parentDialog].forEach((dlg) => {
+    dlg.addEventListener('close', () => {
+      if (dlg === els.parentDialog) disarmResetButton();
+      if (activeGameKey && !document.querySelector('dialog[open]')) {
+        engine.setPaused(false);
+        if (els.roundOverlay.hidden) {
+          sound.resumeMusic();
+        }
+      }
+    });
+  });
+
+  if (els.heroEceBtn) {
+    els.heroEceBtn.addEventListener('click', () => {
+      sound.playGiggle();
+      sound.speakPraise('Merhaba Ece! Hadi oynayalım!', true);
+      els.heroEce.classList.remove('wave-bounce');
+      void els.heroEce.offsetWidth;
+      els.heroEce.classList.add('wave-bounce');
+      const spark = document.createElement('span');
+      spark.className = 'hero-sparkle-pop';
+      spark.setAttribute('aria-hidden', 'true');
+      const icons = ['🦋', '✨', '💖', '⭐', '🌸'];
+      spark.textContent = icons[Math.floor(Math.random() * icons.length)];
+      els.heroEceBtn.appendChild(spark);
+      window.setTimeout(() => spark.remove(), 900);
+    });
+  }
+
+  // Tur sonu ekranındayken tek tuşla (Space/Enter) tekrar oynama
+  window.addEventListener('keydown', (e) => {
+    if (!activeGameKey || els.roundOverlay.hidden) return;
+    if (document.querySelector('dialog[open]')) return;
+    if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) {
+      if (performance.now() - roundEndedAt > 650) {
+        e.preventDefault();
+        startGame(activeGameKey);
+      }
+    }
   });
 
   [els.modeStressfree, els.modeHearts].forEach((btn) => {
@@ -322,12 +390,20 @@ function initEvents() {
   });
 
   els.resetProgressBtn.addEventListener('click', () => {
-    if (window.confirm('Tüm yıldızlar ve çıkartmalar sıfırlansın mı?')) {
-      resetProgress();
-      syncCounters();
-      renderStickers();
-      sound.playBoink();
+    if (!resetArmed) {
+      resetArmed = true;
+      els.resetProgressBtn.classList.add('confirming');
+      els.resetProgressBtn.textContent = '⚠️ Emin misiniz? Tekrar dokunun';
+      clearTimeout(resetConfirmTimeout);
+      resetConfirmTimeout = window.setTimeout(disarmResetButton, 4000);
+      return;
     }
+    disarmResetButton();
+    resetProgress();
+    syncCounters();
+    renderStickers();
+    sound.playBoink();
+    showToast('✨', 'İlerleme sıfırlandı');
   });
 
   document.querySelectorAll('[data-close-dialog]').forEach((btn) => {
@@ -339,6 +415,13 @@ function initEvents() {
 
   setupDialogLightDismiss(els.stickersDialog);
   setupDialogLightDismiss(els.parentDialog);
+}
+
+function disarmResetButton() {
+  resetArmed = false;
+  clearTimeout(resetConfirmTimeout);
+  els.resetProgressBtn.classList.remove('confirming');
+  els.resetProgressBtn.textContent = '🗑️ Yıldızları ve Çıkartmaları Sıfırla';
 }
 
 async function boot() {

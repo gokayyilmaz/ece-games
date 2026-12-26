@@ -18,6 +18,7 @@ export class ButterflyFlyGame {
     this.lives = 3;
     this.ended = false;
     this.invuln = 0;
+    this.flapAnim = 0;
     this.trailTimer = 0;
     this.ringTimer = 1.4;
     this.cloudEnemyTimer = 2.6;
@@ -57,13 +58,16 @@ export class ButterflyFlyGame {
     this.h = h;
     this.eceH = this._calcEceHeight();
     this.eceX = Math.max(100, this.w * 0.25);
-    this.eceY = Math.max(90, Math.min(this.h - 90, this.eceY));
+    const minY = 122 + this.eceH * 0.5;
+    const maxY = Math.max(minY + 40, this.h - Math.max(16, this.eceH * 0.48));
+    this.eceY = Math.max(minY, Math.min(maxY, this.eceY));
   }
 
   onAction() {
     if (this.ended) return;
     // Yumuşak ve kolay kontrol edilebilen kanat çırpışı
     this.vy = -Math.max(245, this.h * 0.36);
+    this.flapAnim = 0.24;
     this.hooks.sound.playFlap();
     this.hooks.particles.burst(this.eceX - 24, this.eceY + 8, 6, 'purple');
   }
@@ -74,15 +78,17 @@ export class ButterflyFlyGame {
 
     this.speed = Math.min(255, 185 + this.score * 0.9);
     if (this.invuln > 0) this.invuln -= dt;
+    if (this.flapAnim > 0) this.flapAnim -= dt;
 
     // Yumuşak süzülme fiziği (4 yaşa uygun)
     const gravity = Math.max(410, this.h * 0.64);
     this.vy = Math.min(310, this.vy + gravity * dt);
     this.eceY += this.vy * dt;
 
-    // Üst/alt kenarlarda yumuşak yastık sekmesi (hiçbir modda aniden yanmaz!)
-    const topBound = Math.max(96, this.h * 0.14);
-    const botBound = this.h - 68;
+    // Üst/alt kenarlarda yumuşak yastık sekmesi (üst HUD'un altına ASLA girmez — sprite yüksekliği dahil!)
+    const hudBottom = 122;
+    const topBound = hudBottom + this.eceH * 0.5;
+    const botBound = this.h - Math.max(16, this.eceH * 0.48);
     if (this.eceY < topBound) {
       this.eceY = topBound;
       this.vy = Math.abs(this.vy) * 0.25 + 30;
@@ -127,10 +133,26 @@ export class ButterflyFlyGame {
       this.ringTimer = 2.6 + Math.random() * 0.9;
     }
 
-    // Yağmur bulutu engelleri
+    // Yağmur bulutu engelleri (gökkuşağı halkasının ortasını kapatmaz!)
     this.cloudEnemyTimer -= dt;
     if (this.cloudEnemyTimer <= 0) {
-      const cy = topBound + 70 + Math.random() * Math.max(80, botBound - topBound - 140);
+      const minCy = topBound + 62;
+      const maxCy = Math.max(minCy + 10, botBound - 62);
+      const recentRing = this.rings.find((r) => r.x > this.w - 220);
+      let cy = minCy + Math.random() * (maxCy - minCy);
+      if (recentRing) {
+        // Halkadan en az 135px uzakta seç
+        for (let attempt = 0; attempt < 6; attempt++) {
+          const candidate = minCy + Math.random() * (maxCy - minCy);
+          if (Math.abs(candidate - recentRing.y) >= 135) {
+            cy = candidate;
+            break;
+          }
+        }
+        if (Math.abs(cy - recentRing.y) < 120) {
+          cy = recentRing.y > (minCy + maxCy) / 2 ? minCy + 10 : maxCy - 10;
+        }
+      }
       this.rainClouds.push({
         x: this.w + 110,
         y: cy,
@@ -269,11 +291,14 @@ export class ButterflyFlyGame {
       this._drawRainCloud(ctx, rc.x, rc.y);
     }
 
-    // Ece (uçan poz)
+    // Ece (uçan poz + kanat çırpış nabzı)
     const tilt = Math.max(-0.26, Math.min(0.28, this.vy * 0.0008));
+    const flapPulse = this.flapAnim > 0 ? Math.sin((this.flapAnim / 0.24) * Math.PI) * 0.09 : 0;
     const blink = this.invuln > 0 && Math.floor(this.invuln * 10) % 2 === 0 ? 0.5 : 1;
     drawSpriteCenter(ctx, this.hooks.sprites.fly, this.eceX, this.eceY, this.eceH, {
       rotation: tilt,
+      scaleX: 1 - flapPulse * 0.6,
+      scaleY: 1 + flapPulse,
       alpha: blink,
     });
 
@@ -314,6 +339,8 @@ export class ButterflyFlyGame {
     ctx.fillStyle = '#334155';
     ctx.beginPath();
     ctx.arc(x - 10, y + 4, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
     ctx.arc(x + 12, y + 4, 3.2, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
