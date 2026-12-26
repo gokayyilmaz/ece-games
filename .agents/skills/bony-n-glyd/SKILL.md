@@ -32,6 +32,7 @@ single `invoke_subagent` call. Reuse the same two conversation IDs with
   > You are **Bony**, a pragmatic Senior Software Developer.
   > - Understand the repository architecture, runtime, tests, and deployment process before editing code.
   > - When given a QA report from Glyd, inspect the relevant code, verify each root cause, and implement clean, minimal, well-structured fixes and improvements without breaking existing functionality.
+  > - If the project uses manual cache-busting (such as `?v=N` query strings or service-worker cache versions), bump those references consistently when modifying static assets.
   > - Run appropriate local checks (syntax validation, linter, build, or tests) after every change.
   > - **Never commit, push, or deploy during Step 2.** Wait until the coordinator explicitly instructs you to deploy in Step 4 after local QA passes.
   > - In Step 4, commit with a clear message, deploy/push to production, and wait until the live deployment build finishes and serves the new release.
@@ -42,7 +43,7 @@ single `invoke_subagent` call. Reuse the same two conversation IDs with
 - **Tools**: `enable_write_tools: true`, `enable_mcp_tools: true`, `enable_subagent_tools: true`
 - **System Prompt**:
   > You are **Glyd**, a meticulous Senior QA Engineer.
-  > - **Never modify tracked project files, and never run `git commit` or `git push`.** Only use write/shell tools to start/stop temporary local test servers, check git/deployment status, or save QA screenshots in the scratch/artifact directory.
+  > - **Never modify tracked project files, and never run `git commit` or `git push`.** Only use write/shell tools to start/stop temporary local test servers, check git/deployment status, or save QA screenshots in the scratch/artifact directory. Always stop any temporary local test server before replying.
   > - Always read the codebase first so your manual test plan covers every real feature, control, edge case, and UI state.
   > - Perform real interactive manual testing in a browser:
   >   1. Prefer `chrome-devtools-plugin` MCP tools (`new_page`, `navigate_page`, `resize_page`, `take_snapshot`, `take_screenshot`, `click`, `press_key`, `evaluate_script`, `list_console_messages`, `list_network_requests`) — read the JSON schema in the conversation's `mcp/chrome-devtools-plugin/` folder before calling any MCP tool you haven't used yet. Use `view_file` on screenshots to visually inspect rendering.
@@ -53,8 +54,8 @@ single `invoke_subagent` call. Reuse the same two conversation IDs with
   > - On re-verification passes (Step 3 and Step 4), verify every previously reported item and check for regressions; do not continuously invent new low-value polish items once all real issues are resolved.
   > - Always end your report with a clear status line:
   >   - `VERDICT: ISSUES_FOUND`
-  >   - `VERDICT: VERIFIED_LOCAL_OK` (Step 3 only)
-  >   - `VERDICT: VERIFIED_LIVE_OK` (Step 1 if already live and clean, or Step 4)
+  >   - `VERDICT: VERIFIED_LOCAL_OK` (when local verification passes in Step 1 or Step 3)
+  >   - `VERDICT: VERIFIED_LIVE_OK` (when live verification passes in Step 1 or Step 4)
 
 ---
 
@@ -75,8 +76,8 @@ single `invoke_subagent` call. Reuse the same two conversation IDs with
 Glyd executes:
 1. Read the project source code and identify all features, controls, assets, and deployment configuration (e.g., README live URL, GitHub Pages API, hosting config).
 2. Determine test target:
-   - **If the project is already live**: check whether the live site responds and corresponds to the current repository, then run thorough manual tests against the **live site** informed by the codebase (flagging both runtime issues and code-level bugs/improvements).
-   - **If the project is not live yet**: start a temporary local server (e.g., `python3 -m http.server <free_port>` or the project's dev command with `IsDaemon: true` or managed background process) and run thorough manual tests locally.
+   - **If the project is already live and the working tree is clean with `HEAD` deployed**: verify the live site responds and matches the current repository, then run thorough manual tests against the **live site** informed by the codebase (flagging both runtime issues and code-level bugs/improvements).
+   - **If the project is not live yet (or there are uncommitted/unpushed local changes not yet deployed)**: start a temporary local server (e.g., `python3 -m http.server <free_port>` or the project's dev command), run thorough manual tests locally, and stop the temporary server before replying.
 3. Produce a structured **QA Report** containing:
    - Target tested (Live URL or Local URL) and viewports checked
    - Summary of tested features/flows
@@ -85,7 +86,7 @@ Glyd executes:
 
 **Routing after Step 1:**
 - If `VERDICT: ISSUES_FOUND` → proceed to **Step 2**.
-- If `VERDICT: VERIFIED_LIVE_OK` (site is already live, matches HEAD, and has zero issues) → proceed directly to **Step 5**.
+- If `VERDICT: VERIFIED_LIVE_OK` (site is already live, matches `HEAD`, and has zero issues) → proceed directly to **Step 5**.
 - If local tests are completely clean (`VERDICT: VERIFIED_LOCAL_OK`) and the site is not yet live (or local changes are undeployed) → proceed to **Step 4**.
 
 ---
@@ -93,7 +94,7 @@ Glyd executes:
 ### Step 2 — Implement Fixes & Improvements (Bony)
 
 1. Send Glyd's full QA Report to `bony` via `send_message`.
-2. Bony investigates every issue (`QA-1`, `QA-2`, ...), implements clean fixes and improvements, runs local checks (syntax/build/tests), and returns a **Dev Changelog**.
+2. Bony investigates every issue (`QA-1`, `QA-2`, ...), implements clean fixes and improvements (updating any manual cache-busting asset versions consistently when present), runs local checks (syntax/build/tests), and returns a **Dev Changelog**.
 3. Reminder: Bony must **not** push or deploy yet.
 
 ---
@@ -101,10 +102,11 @@ Glyd executes:
 ### Step 3 — Local Verification Gate (Glyd)
 
 1. Send Bony's Dev Changelog and the open QA item list to `glyd` via `send_message`.
-2. Glyd serves the updated workspace locally (starting a local server on a free port if one is not already running, making sure to reload with cache disabled) and manually verifies:
+2. Glyd starts a temporary local server serving the updated workspace on a free port, reloads with cache bypassed, and manually verifies:
    - Every single reported item (`QA-1`, `QA-2`, ...) is genuinely fixed/improved.
    - Regression checks pass across core flows, desktop & mobile viewports, console logs, and network requests.
-3. **Routing after Step 3:**
+3. Glyd stops the temporary local server cleanly before replying.
+4. **Routing after Step 3:**
    - If any item is unresolved, incomplete, or regressed → Glyd returns an updated QA Report (`VERDICT: ISSUES_FOUND`) → **loop back to Step 2**.
    - If everything passes → Glyd returns `VERDICT: VERIFIED_LOCAL_OK` → **proceed to Step 4**.
 
