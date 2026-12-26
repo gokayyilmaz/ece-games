@@ -9,7 +9,7 @@
 
 ## Özellikler
 - **Tek Tuş / Tek Dokunuş Kontrol**: Masaüstünde `Boşluk` (veya `↑`), telefonda/tablette ekrana herhangi bir yere dokun.
-- **İki Zorluk Modu**: Varsayılan olarak **Stressiz Mod 🌟** (yanmasız, eğlenceli sekme efekti). Üst köşedeki ebeveyn ayarlarından (`⚙️`) istenirse **3 Kalp Modu ❤️❤️❤️** açılabilir.
+- **Karakter ve Zorluk Modu Seçimi**: Ana ekrandan doğrudan karakter (`Ece` / `Aziz`) ve zorluk modu (**Stressiz Mod 🌟** — yanmasız, eğlenceli sekme efekti; veya **3 Kalp Modu ❤️❤️❤️**) seçilebilir.
 - **Ses ve Türkçe Tebrikler**: Neşeli Web Audio ses efektleri, hafif arka plan melodisi ve kutlamalarda Türkçe seslendirme (*"Harika Ece!"*, *"Süper!"*).
 - **Çıkartma Albümü**: Yıldız topladıkça açılan 6 sürpriz çıkartma!
 

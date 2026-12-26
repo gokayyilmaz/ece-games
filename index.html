@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
   <!-- Arka plan süsleri -->
@@ -45,9 +45,6 @@
       <button id="sound-btn" class="pill-btn icon-only" type="button" aria-label="Sesi kapat" aria-pressed="false">
         <span id="sound-icon" aria-hidden="true">🔊</span>
       </button>
-      <button id="parent-btn" class="pill-btn icon-only parent-btn" type="button" aria-label="Ebeveyn ayarları">
-        <span aria-hidden="true">⚙️</span>
-      </button>
     </div>
   </header>
 
@@ -68,9 +65,19 @@
               <img class="char-avatar" src="assets/ece-idle.png" alt="" aria-hidden="true" draggable="false">
               <span class="char-name">Ece</span>
             </button>
-            <button type="button" class="char-option" data-character="aziz" role="radio" aria-checked="false">
+            <button type="button" class="char-option" data-character="aziz" role="radio" aria-checked="false" tabindex="-1">
               <img class="char-avatar" src="assets/aziz-idle.png" alt="" aria-hidden="true" draggable="false">
               <span class="char-name">Aziz</span>
+            </button>
+          </div>
+          <div class="mode-picker" role="radiogroup" aria-label="Oyun modu seçimi">
+            <button type="button" class="mode-option" id="mode-stressfree" data-mode="stressfree" role="radio" aria-checked="true">
+              <span class="mode-icon" aria-hidden="true">🌟</span>
+              <span class="mode-name">Stressiz Mod</span>
+            </button>
+            <button type="button" class="mode-option" id="mode-hearts" data-mode="hearts" role="radio" aria-checked="false" tabindex="-1">
+              <span class="mode-icon" aria-hidden="true">❤️❤️❤️</span>
+              <span class="mode-name">3 Kalp Modu</span>
             </button>
           </div>
           <div class="control-hint">
@@ -78,7 +85,6 @@
             <span class="hint-or">veya</span>
             <span class="hint-chip">👆 Ekrana dokun</span>
           </div>
-          <div class="mode-badge" id="hub-mode-badge">🌟 Stressiz Mod</div>
         </div>
       </div>
 
@@ -192,68 +198,6 @@
     </div>
   </dialog>
 
-  <!-- Ebeveyn Ayarları Modalı -->
-  <dialog id="parent-dialog" class="modal-dialog" closedby="any" aria-labelledby="parent-title">
-    <div class="modal-inner">
-      <div class="modal-header">
-        <h2 id="parent-title">⚙️ Ebeveyn Ayarları</h2>
-        <button class="modal-close" type="button" data-close-dialog="parent-dialog" aria-label="Kapat">✕</button>
-      </div>
-
-      <div class="setting-group">
-        <span class="setting-label">Karakter Seçimi</span>
-        <div class="settings-char-selector" role="radiogroup" aria-label="Ayarlardan karakter seçimi">
-          <button type="button" class="char-option settings-char-option" data-character="ece" role="radio" aria-checked="true">
-            <img class="char-avatar" src="assets/ece-idle.png" alt="" aria-hidden="true" draggable="false">
-            <span class="char-name">Ece</span>
-          </button>
-          <button type="button" class="char-option settings-char-option" data-character="aziz" role="radio" aria-checked="false">
-            <img class="char-avatar" src="assets/aziz-idle.png" alt="" aria-hidden="true" draggable="false">
-            <span class="char-name">Aziz</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="setting-group">
-        <span class="setting-label">Zorluk Modu</span>
-        <div class="mode-selector" role="radiogroup" aria-label="Zorluk modu seçimi">
-          <button type="button" class="mode-option" id="mode-stressfree" data-mode="stressfree" role="radio" aria-checked="true">
-            <span class="mode-opt-icon" aria-hidden="true">🌟</span>
-            <span class="mode-opt-text">
-              <strong>Stressiz Mod</strong>
-              <small>Yanma yok, engellerde komik sekme!</small>
-            </span>
-          </button>
-          <button type="button" class="mode-option" id="mode-hearts" data-mode="hearts" role="radio" aria-checked="false">
-            <span class="mode-opt-icon" aria-hidden="true">❤️❤️❤️</span>
-            <span class="mode-opt-text">
-              <strong>3 Kalp Modu</strong>
-              <small>Küçük meydan okuma ve tekrar oyna</small>
-            </span>
-          </button>
-        </div>
-      </div>
-
-      <div class="setting-group">
-        <label class="toggle-row" for="voice-toggle">
-          <span>
-            <strong>Türkçe Tebrik Sesi</strong>
-            <small>Kutlamalarda "Harika Ece!", "Harika Aziz!" der</small>
-          </span>
-          <input id="voice-toggle" type="checkbox" checked>
-        </label>
-      </div>
-
-      <div class="setting-group setting-danger">
-        <button id="reset-progress-btn" class="reset-btn" type="button">🗑️ Yıldızları ve Çıkartmaları Sıfırla</button>
-      </div>
-
-      <div class="modal-footer">
-        <button class="big-btn btn-primary" type="button" data-close-dialog="parent-dialog">Kaydet ve Kapat</button>
-      </div>
-    </div>
-  </dialog>
-
-  <script type="module" src="js/app.js?v=2"></script>
+  <script type="module" src="js/app.js?v=3"></script>
 </body>
 </html>

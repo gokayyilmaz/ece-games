@@ -1,5 +1,5 @@
 /**
- * Ece'nin Oyun Dünyası — Kalıcı İlerleme, Ayarlar ve Çıkartmalar
+ * Ece'nin Oyun Dünyası — Kalıcı İlerleme, Tercihler ve Çıkartmalar
  */
 const STORAGE_KEY = 'ece_games_v1';
 
@@ -22,7 +22,6 @@ const DEFAULT_STATE = {
   mode: 'stressfree', // 'stressfree' | 'hearts'
   character: 'ece', // 'ece' | 'aziz'
   soundEnabled: true,
-  voiceEnabled: true,
   unlockedStickers: [],
 };
 
@@ -41,6 +40,7 @@ function loadState() {
       unlockedStickers: Array.isArray(parsed.unlockedStickers)
         ? parsed.unlockedStickers
         : [],
+      mode: parsed.mode === 'hearts' ? 'hearts' : 'stressfree',
       character: parsed.character === 'aziz' ? 'aziz' : 'ece',
     };
   } catch {
@@ -77,11 +77,6 @@ export function setSoundEnabled(enabled) {
   save();
 }
 
-export function setVoiceEnabled(enabled) {
-  state.voiceEnabled = Boolean(enabled);
-  save();
-}
-
 export function updateBestScore(gameKey, score) {
   if (score > (state.bestScores[gameKey] || 0)) {
     state.bestScores[gameKey] = score;
@@ -113,16 +108,4 @@ export function addStars(gameKey, count, currentRunScore) {
   }
   save();
   return newlyUnlocked;
-}
-
-export function resetProgress() {
-  const { mode, character, soundEnabled, voiceEnabled } = state;
-  state = {
-    ...structuredClone(DEFAULT_STATE),
-    mode,
-    character,
-    soundEnabled,
-    voiceEnabled,
-  };
-  save();
 }

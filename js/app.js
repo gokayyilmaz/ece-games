@@ -11,12 +11,10 @@ import {
   STICKERS,
   addStars,
   getState,
-  resetProgress,
   setCharacter,
   setMode,
   setSoundEnabled,
-  setVoiceEnabled,
-} from './storage.js';
+} from './storage.js?v=3';
 
 const GAME_META = {
   forest: { title: 'Ormanda Zıpla', hint: 'Zıplamak için Boşluk veya Dokun! (2x = Kelebek Çırpışı)' },
@@ -30,7 +28,6 @@ const els = {
   canvas: document.getElementById('game-canvas'),
   homeBtn: document.getElementById('home-btn'),
   totalStars: document.getElementById('total-stars'),
-  hubModeBadge: document.getElementById('hub-mode-badge'),
   bestForest: document.getElementById('best-forest'),
   bestButterfly: document.getElementById('best-butterfly'),
   bestTower: document.getElementById('best-tower'),
@@ -45,14 +42,9 @@ const els = {
   heroEceBtn: document.getElementById('hero-ece-btn'),
   heroEce: document.getElementById('hero-ece'),
   charButtons: Array.from(document.querySelectorAll('[data-character]')),
+  modeButtons: Array.from(document.querySelectorAll('[data-mode]')),
   roundCharImg: document.getElementById('round-char-img'),
   roundTitle: document.getElementById('round-title'),
-  parentBtn: document.getElementById('parent-btn'),
-  parentDialog: document.getElementById('parent-dialog'),
-  modeStressfree: document.getElementById('mode-stressfree'),
-  modeHearts: document.getElementById('mode-hearts'),
-  voiceToggle: document.getElementById('voice-toggle'),
-  resetProgressBtn: document.getElementById('reset-progress-btn'),
   runScore: document.getElementById('run-score'),
   gameTitle: document.getElementById('game-title'),
   hudMode: document.getElementById('hud-mode'),
@@ -76,8 +68,6 @@ let lastMilestone = 0;
 let roundEndedAt = 0;
 let hintTimeout = null;
 let toastTimeout = null;
-let resetConfirmTimeout = null;
-let resetArmed = false;
 
 const engine = new GameEngine(els.canvas, {
   onAction: () => {
@@ -158,12 +148,16 @@ function syncCounters() {
 }
 
 function syncModeUI() {
-  const st = getState();
-  const isHearts = st.mode === 'hearts';
-  els.hubModeBadge.textContent = isHearts ? '❤️❤️❤️ 3 Kalp Modu' : '🌟 Stressiz Mod';
-  els.modeStressfree.setAttribute('aria-checked', String(!isHearts));
-  els.modeHearts.setAttribute('aria-checked', String(isHearts));
-  els.voiceToggle.checked = st.voiceEnabled;
+  const mode = getState().mode;
+  els.modeButtons.forEach((btn) => {
+    const checked = btn.dataset.mode === mode;
+    btn.setAttribute('aria-checked', String(checked));
+    if (checked) {
+      btn.removeAttribute('tabindex');
+    } else {
+      btn.tabIndex = -1;
+    }
+  });
   syncHudMode();
 }
 
@@ -198,7 +192,13 @@ function syncCharacterUI() {
     els.roundTitle.textContent = char.roundTitle;
   }
   els.charButtons.forEach((btn) => {
-    btn.setAttribute('aria-checked', String(btn.dataset.character === char.id));
+    const checked = btn.dataset.character === char.id;
+    btn.setAttribute('aria-checked', String(checked));
+    if (checked) {
+      btn.removeAttribute('tabindex');
+    } else {
+      btn.tabIndex = -1;
+    }
   });
   sound.configure({ praisePhrases: char.praisePhrases });
 }
@@ -218,7 +218,7 @@ function triggerHeroWave(char) {
 
 function syncSoundUI() {
   const st = getState();
-  sound.configure({ soundEnabled: st.soundEnabled, voiceEnabled: st.voiceEnabled });
+  sound.configure({ soundEnabled: st.soundEnabled, voiceEnabled: true });
   els.soundIcon.textContent = st.soundEnabled ? '🔊' : '🔇';
   els.soundBtn.setAttribute('aria-pressed', String(!st.soundEnabled));
   els.soundBtn.setAttribute('aria-label', st.soundEnabled ? 'Sesi kapat' : 'Sesi aç');
@@ -365,28 +365,13 @@ function initEvents() {
     els.stickersDialog.showModal();
   });
 
-  els.parentBtn.addEventListener('click', () => {
-    sound.unlock();
-    sound.playTap();
-    if (activeGameKey) {
-      engine.setPaused(true);
-      sound.pauseMusic();
-    }
-    syncModeUI();
-    disarmResetButton();
-    els.parentDialog.showModal();
-  });
-
-  [els.stickersDialog, els.parentDialog].forEach((dlg) => {
-    dlg.addEventListener('close', () => {
-      if (dlg === els.parentDialog) disarmResetButton();
-      if (activeGameKey && !document.querySelector('dialog[open]')) {
-        engine.setPaused(false);
-        if (els.roundOverlay.hidden) {
-          sound.resumeMusic();
-        }
+  els.stickersDialog.addEventListener('close', () => {
+    if (activeGameKey && !document.querySelector('dialog[open]')) {
+      engine.setPaused(false);
+      if (els.roundOverlay.hidden) {
+        sound.resumeMusic();
       }
-    });
+    }
   });
 
   if (els.heroEceBtn) {
@@ -398,27 +383,66 @@ function initEvents() {
     });
   }
 
-  els.charButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const nextId = btn.dataset.character;
-      const changed = getState().character !== nextId;
-      if (changed) {
-        setCharacter(nextId);
-        syncCharacterUI();
-        const char = getCharacter(nextId);
-        sound.unlock();
-        sound.playGiggle();
-        sound.speakPraise(char.greeting, true);
-        if (!activeGameKey && els.heroEce) {
-          triggerHeroWave(char);
-        }
-      } else {
-        sound.unlock();
-        sound.playTap();
+  function selectCharacter(btn, { blur = false } = {}) {
+    const nextId = btn.dataset.character;
+    const changed = getState().character !== nextId;
+    if (changed) {
+      setCharacter(nextId);
+      syncCharacterUI();
+      const char = getCharacter(nextId);
+      sound.unlock();
+      sound.playGiggle();
+      sound.speakPraise(char.greeting, true);
+      if (!activeGameKey && els.heroEce) {
+        triggerHeroWave(char);
       }
-      btn.blur();
+    } else {
+      sound.unlock();
+      sound.playTap();
+    }
+    if (blur) btn.blur();
+  }
+
+  function selectMode(btn, { blur = false } = {}) {
+    const nextMode = btn.dataset.mode;
+    const changed = getState().mode !== nextMode;
+    sound.unlock();
+    sound.playTap();
+    if (changed) {
+      setMode(nextMode);
+      syncModeUI();
+    }
+    if (blur) btn.blur();
+  }
+
+  function setupRadioGroupKeyboard(buttons, onSelect) {
+    buttons.forEach((btn, idx) => {
+      btn.addEventListener('keydown', (e) => {
+        let nextIdx = idx;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+          nextIdx = (idx + 1) % buttons.length;
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+          nextIdx = (idx - 1 + buttons.length) % buttons.length;
+        } else {
+          return;
+        }
+        e.preventDefault();
+        const nextBtn = buttons[nextIdx];
+        onSelect(nextBtn);
+        nextBtn.focus();
+      });
     });
+  }
+
+  els.charButtons.forEach((btn) => {
+    btn.addEventListener('click', (e) => selectCharacter(btn, { blur: e.detail > 0 }));
   });
+  setupRadioGroupKeyboard(els.charButtons, selectCharacter);
+
+  els.modeButtons.forEach((btn) => {
+    btn.addEventListener('click', (e) => selectMode(btn, { blur: e.detail > 0 }));
+  });
+  setupRadioGroupKeyboard(els.modeButtons, selectMode);
 
   // Tur sonu ekranındayken tek tuşla (Space/Enter) tekrar oynama
   window.addEventListener('keydown', (e) => {
@@ -432,42 +456,6 @@ function initEvents() {
     }
   });
 
-  [els.modeStressfree, els.modeHearts].forEach((btn) => {
-    btn.addEventListener('click', () => {
-      sound.playTap();
-      setMode(btn.dataset.mode);
-      if (activeGameKey) {
-        currentLives = 3;
-        if (games[activeGameKey].lives !== undefined) {
-          games[activeGameKey].lives = 3;
-        }
-      }
-      syncModeUI();
-    });
-  });
-
-  els.voiceToggle.addEventListener('change', () => {
-    setVoiceEnabled(els.voiceToggle.checked);
-    syncSoundUI();
-  });
-
-  els.resetProgressBtn.addEventListener('click', () => {
-    if (!resetArmed) {
-      resetArmed = true;
-      els.resetProgressBtn.classList.add('confirming');
-      els.resetProgressBtn.textContent = '⚠️ Emin misiniz? Tekrar dokunun';
-      clearTimeout(resetConfirmTimeout);
-      resetConfirmTimeout = window.setTimeout(disarmResetButton, 4000);
-      return;
-    }
-    disarmResetButton();
-    resetProgress();
-    syncCounters();
-    renderStickers();
-    sound.playBoink();
-    showToast('✨', 'İlerleme sıfırlandı');
-  });
-
   document.querySelectorAll('[data-close-dialog]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const dlg = document.getElementById(btn.dataset.closeDialog);
@@ -476,14 +464,6 @@ function initEvents() {
   });
 
   setupDialogLightDismiss(els.stickersDialog);
-  setupDialogLightDismiss(els.parentDialog);
-}
-
-function disarmResetButton() {
-  resetArmed = false;
-  clearTimeout(resetConfirmTimeout);
-  els.resetProgressBtn.classList.remove('confirming');
-  els.resetProgressBtn.textContent = '🗑️ Yıldızları ve Çıkartmaları Sıfırla';
 }
 
 async function boot() {
