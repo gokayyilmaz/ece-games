@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Ece'nin Oyun Dünyası ✨</title>
+  <meta name="description" content="4 yaşındaki Ece için tek tuş ve mobil dokunmatikle oynanabilen 3 sevimli mini oyun!">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='50' font-size='48'%3E%F0%9F%A6%8B%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Arka plan süsleri -->
+  <div class="bg-decor" aria-hidden="true">
+    <span class="bg-cloud c1"></span>
+    <span class="bg-cloud c2"></span>
+    <span class="bg-cloud c3"></span>
+    <span class="bg-sparkle s1">✨</span>
+    <span class="bg-sparkle s2">⭐</span>
+    <span class="bg-sparkle s3">🦋</span>
+    <span class="bg-sparkle s4">🌸</span>
+  </div>
+
+  <!-- Üst kontrol çubuğu -->
+  <header class="top-bar">
+    <div class="top-left">
+      <button id="home-btn" class="pill-btn icon-pill home-btn" type="button" aria-label="Ana sayfaya dön" hidden>
+        <span aria-hidden="true">🏠</span>
+        <span class="pill-label">Oyunlar</span>
+      </button>
+      <div class="star-counter" aria-live="polite" aria-label="Toplam yıldız">
+        <span class="star-icon" aria-hidden="true">⭐</span>
+        <span id="total-stars">0</span>
+      </div>
+    </div>
+
+    <div class="top-right">
+      <button id="stickers-btn" class="pill-btn icon-pill stickers-btn" type="button" aria-label="Çıkartma albümü">
+        <span aria-hidden="true">🏆</span>
+        <span class="pill-label">Çıkartmalar</span>
+      </button>
+      <button id="sound-btn" class="pill-btn icon-only" type="button" aria-label="Sesi kapat" aria-pressed="false">
+        <span id="sound-icon" aria-hidden="true">🔊</span>
+      </button>
+      <button id="parent-btn" class="pill-btn icon-only parent-btn" type="button" aria-label="Ebeveyn ayarları">
+        <span aria-hidden="true">⚙️</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ANA MENÜ (HUB) -->
+    <section id="hub-screen" class="hub-screen" aria-label="Ana ekran">
+      <div class="hero">
+        <div class="hero-character-wrap">
+          <div class="hero-halo" aria-hidden="true"></div>
+          <img id="hero-ece" class="hero-ece" src="assets/ece-idle.png" alt="El sallayan Ece karakteri" draggable="false">
+        </div>
+        <div class="hero-text">
+          <h1 class="hero-title">Ece'nin Oyun Dünyası</h1>
+          <div class="control-hint">
+            <span class="hint-chip"><kbd>Boşluk</kbd> tuşu</span>
+            <span class="hint-or">veya</span>
+            <span class="hint-chip">👆 Ekrana dokun</span>
+          </div>
+          <div class="mode-badge" id="hub-mode-badge">🌟 Stressiz Mod</div>
+        </div>
+      </div>
+
+      <div class="games-grid" role="list">
+        <button class="game-card card-forest" type="button" data-game="forest" role="listitem">
+          <div class="card-art" aria-hidden="true">
+            <span class="card-emoji-main">🌿</span>
+            <span class="card-emoji-sub s-a">🍄</span>
+            <span class="card-emoji-sub s-b">⭐</span>
+            <span class="card-emoji-sub s-c">🦋</span>
+          </div>
+          <div class="card-body">
+            <h2>Ormanda Zıpla</h2>
+            <p>Zıpla, yıldız ve kelebek topla!</p>
+          </div>
+          <div class="card-footer">
+            <span class="card-best">En iyi: <strong id="best-forest">0</strong> ⭐</span>
+            <span class="play-chip" aria-hidden="true">Oyna ▶</span>
+          </div>
+        </button>
+
+        <button class="game-card card-butterfly" type="button" data-game="butterfly" role="listitem">
+          <div class="card-art" aria-hidden="true">
+            <span class="card-emoji-main">🦋</span>
+            <span class="card-emoji-sub s-a">🌈</span>
+            <span class="card-emoji-sub s-b">☁️</span>
+            <span class="card-emoji-sub s-c">✨</span>
+          </div>
+          <div class="card-body">
+            <h2>Kelebekle Uç</h2>
+            <p>Gökkuşağı halkalarından süzül!</p>
+          </div>
+          <div class="card-footer">
+            <span class="card-best">En iyi: <strong id="best-butterfly">0</strong> ⭐</span>
+            <span class="play-chip" aria-hidden="true">Oyna ▶</span>
+          </div>
+        </button>
+
+        <button class="game-card card-tower" type="button" data-game="tower" role="listitem">
+          <div class="card-art" aria-hidden="true">
+            <span class="card-emoji-main">🌈</span>
+            <span class="card-emoji-sub s-a">🧱</span>
+            <span class="card-emoji-sub s-b">☁️</span>
+            <span class="card-emoji-sub s-c">🎉</span>
+          </div>
+          <div class="card-body">
+            <h2>Gökkuşağı Kulesi</h2>
+            <p>Renkli blokları üst üste diz!</p>
+          </div>
+          <div class="card-footer">
+            <span class="card-best">En iyi: <strong id="best-tower">0</strong> ⭐</span>
+            <span class="play-chip" aria-hidden="true">Oyna ▶</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- OYUN EKRANI -->
+    <section id="game-screen" class="game-screen" aria-label="Oyun alanı" hidden>
+      <canvas id="game-canvas" aria-label="Ece oyun alanı. Oynamak için boşluk tuşuna basın veya ekrana dokunun."></canvas>
+
+      <!-- Oyun içi HUD -->
+      <div class="game-hud" aria-live="polite">
+        <div class="hud-score">
+          <span aria-hidden="true">⭐</span>
+          <span id="run-score">0</span>
+        </div>
+        <div class="hud-title" id="game-title">Ormanda Zıpla</div>
+        <div class="hud-mode" id="hud-mode">🌟 Stressiz</div>
+      </div>
+
+      <!-- İlk saniyeler için tek tuş ipucu -->
+      <div id="tap-hint" class="tap-hint" hidden>
+        <span id="tap-hint-text">Boşluk veya Ekrana Dokun! ✨</span>
+      </div>
+
+      <!-- Neşeli Tur Sonu Ekranı (3 Kalp Modu için) -->
+      <div id="round-overlay" class="round-overlay" hidden>
+        <div class="round-card">
+          <img class="round-ece" src="assets/ece-idle.png" alt="Mutlu Ece" draggable="false">
+          <h2>Harika Oynadın Ece! 🌟</h2>
+          <p class="round-score-line">Bu turda <strong id="round-score">0</strong> yıldız kazandın!</p>
+          <p class="round-best-line" id="round-best-line" hidden>🎉 Yeni rekor!</p>
+          <div class="round-actions">
+            <button id="replay-btn" class="big-btn btn-primary" type="button">🔄 Tekrar Oyna</button>
+            <button id="back-hub-btn" class="big-btn btn-secondary" type="button">🏠 Oyunlar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Kutlama bildirimi (yıldız kilometretaşı & yeni çıkartma) -->
+  <div id="celebration-toast" class="celebration-toast" role="status" aria-live="polite" hidden>
+    <span id="toast-emoji" aria-hidden="true">🎉</span>
+    <span id="toast-text">Harika Ece!</span>
+  </div>
+
+  <!-- Çıkartma Albümü Modalı -->
+  <dialog id="stickers-dialog" class="modal-dialog" closedby="any" aria-labelledby="stickers-title">
+    <div class="modal-inner">
+      <div class="modal-header">
+        <h2 id="stickers-title">🏆 Çıkartma Albümü</h2>
+        <button class="modal-close" type="button" data-close-dialog="stickers-dialog" aria-label="Kapat">✕</button>
+      </div>
+      <p class="modal-subtitle">Yıldız biriktirdikçe yeni çıkartmalar açılır! Toplam: <strong id="album-stars">0</strong> ⭐</p>
+      <div id="stickers-grid" class="stickers-grid"></div>
+      <div class="modal-footer">
+        <button class="big-btn btn-primary" type="button" data-close-dialog="stickers-dialog">Tamam</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Ebeveyn Ayarları Modalı -->
+  <dialog id="parent-dialog" class="modal-dialog" closedby="any" aria-labelledby="parent-title">
+    <div class="modal-inner">
+      <div class="modal-header">
+        <h2 id="parent-title">⚙️ Ebeveyn Ayarları</h2>
+        <button class="modal-close" type="button" data-close-dialog="parent-dialog" aria-label="Kapat">✕</button>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">Zorluk Modu</span>
+        <div class="mode-selector" role="radiogroup" aria-label="Zorluk modu seçimi">
+          <button type="button" class="mode-option" id="mode-stressfree" data-mode="stressfree" role="radio" aria-checked="true">
+            <span class="mode-opt-icon" aria-hidden="true">🌟</span>
+            <span class="mode-opt-text">
+              <strong>Stressiz Mod</strong>
+              <small>Yanma yok, engellerde komik sekme!</small>
+            </span>
+          </button>
+          <button type="button" class="mode-option" id="mode-hearts" data-mode="hearts" role="radio" aria-checked="false">
+            <span class="mode-opt-icon" aria-hidden="true">❤️❤️❤️</span>
+            <span class="mode-opt-text">
+              <strong>3 Kalp Modu</strong>
+              <small>Küçük meydan okuma ve tekrar oyna</small>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label class="toggle-row" for="voice-toggle">
+          <span>
+            <strong>Türkçe Tebrik Sesi</strong>
+            <small>Kutlamalarda "Harika Ece!", "Süper!" der</small>
+          </span>
+          <input id="voice-toggle" type="checkbox" checked>
+        </label>
+      </div>
+
+      <div class="setting-group setting-danger">
+        <button id="reset-progress-btn" class="reset-btn" type="button">🗑️ Yıldızları ve Çıkartmaları Sıfırla</button>
+      </div>
+
+      <div class="modal-footer">
+        <button class="big-btn btn-primary" type="button" data-close-dialog="parent-dialog">Kaydet ve Kapat</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
