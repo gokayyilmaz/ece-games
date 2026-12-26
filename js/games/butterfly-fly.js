@@ -2,7 +2,7 @@
  * Oyun 2: 🦋 Kelebekle Uç
  * Mor kelebek kanatlı Ece gökyüzünde yumuşakça süzülür, gökkuşağı halkalarından geçer ve yıldız toplar.
  */
-import { drawButterfly, drawCloud, drawSpriteCenter, drawStar } from '../engine.js';
+import { drawCloud, drawSpriteCenter, drawStar } from '../engine.js';
 
 export class ButterflyFlyGame {
   constructor(hooks) {
@@ -296,18 +296,25 @@ export class ButterflyFlyGame {
     const flapPulse = this.flapAnim > 0 ? Math.sin((this.flapAnim / 0.24) * Math.PI) * 0.09 : 0;
     const blink = this.invuln > 0 && Math.floor(this.invuln * 10) % 2 === 0 ? 0.5 : 1;
     const flySprite = this.hooks.sprites.fly;
-    if (flySprite && flySprite === this.hooks.sprites.run1) {
-      drawButterfly(
+    const usesFallbackWings = Boolean(flySprite && flySprite === this.hooks.sprites.run1);
+    const charRotation = usesFallbackWings ? tilt + 0.22 : tilt;
+
+    if (usesFallbackWings) {
+      ctx.save();
+      ctx.globalAlpha = blink;
+      this._drawBackWings(
         ctx,
-        this.eceX - this.eceH * 0.14,
-        this.eceY - this.eceH * 0.04,
-        this.eceH * 0.42,
-        this.time,
-        '#38bdf8'
+        this.eceX - this.eceH * 0.1,
+        this.eceY - this.eceH * 0.03,
+        this.eceH,
+        tilt + 0.18,
+        flapPulse
       );
+      ctx.restore();
     }
+
     drawSpriteCenter(ctx, flySprite, this.eceX, this.eceY, this.eceH, {
-      rotation: tilt,
+      rotation: charRotation,
       scaleX: 1 - flapPulse * 0.6,
       scaleY: 1 + flapPulse,
       alpha: blink,
@@ -317,6 +324,85 @@ export class ButterflyFlyGame {
     for (const r of this.rings) {
       this._drawRainbowRing(ctx, r, 'front');
     }
+  }
+
+  _drawBackWings(ctx, x, y, h, angle, flapPulse) {
+    const flutter = 1 + Math.sin(this.time * 13) * 0.14 + flapPulse * 1.4;
+    const s = h * 0.01;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.scale(Math.max(0.75, flutter), 1 + (flutter - 1) * 0.25);
+
+    const drawWing = (rx, ry, rw, rh, rot, topCol, botCol, spots) => {
+      ctx.save();
+      ctx.translate(rx, ry);
+      ctx.rotate(rot);
+      const grad = ctx.createLinearGradient(-rw, -rh, rw * 0.4, rh);
+      grad.addColorStop(0, topCol);
+      grad.addColorStop(1, botCol);
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rw, rh, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // İç saydam parlama ovali
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
+      ctx.beginPath();
+      ctx.ellipse(-rw * 0.18, -rh * 0.18, rw * 0.48, rh * 0.34, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Altın sarısı benekler
+      ctx.fillStyle = '#fef08a';
+      ctx.globalAlpha *= 0.92;
+      for (const [sx, sy, sr] of spots) {
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    };
+
+    // Üst arka kanat (daha küçük, derinlik hissi)
+    drawWing(
+      -26 * s,
+      -34 * s,
+      36 * s,
+      24 * s,
+      0.58,
+      'rgba(186, 230, 253, 0.78)',
+      'rgba(56, 189, 248, 0.58)',
+      [[-14 * s, -6 * s, 4.5 * s], [-2 * s, -12 * s, 3.2 * s]]
+    );
+
+    // Alt kanat (turkuaz-mavi)
+    drawWing(
+      -24 * s,
+      14 * s,
+      31 * s,
+      21 * s,
+      -0.46,
+      'rgba(103, 232, 249, 0.85)',
+      'rgba(14, 165, 233, 0.68)',
+      [[-12 * s, 4 * s, 4.2 * s], [2 * s, 10 * s, 3.1 * s]]
+    );
+
+    // Ana üst ön kanat (büyük, gök mavisi -> turkuaz)
+    drawWing(
+      -36 * s,
+      -18 * s,
+      48 * s,
+      29 * s,
+      0.32,
+      'rgba(125, 211, 252, 0.9)',
+      'rgba(56, 189, 248, 0.72)',
+      [[-24 * s, -4 * s, 6 * s], [-10 * s, -12 * s, 4.5 * s], [0, -2 * s, 3.4 * s]]
+    );
+
+    ctx.restore();
   }
 
   _drawRainbowRing(ctx, r, half) {

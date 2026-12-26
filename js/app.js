@@ -409,7 +409,9 @@ function initEvents() {
         sound.unlock();
         sound.playGiggle();
         sound.speakPraise(char.greeting, true);
-        triggerHeroWave(char);
+        if (!activeGameKey && els.heroEce) {
+          triggerHeroWave(char);
+        }
       } else {
         sound.unlock();
         sound.playTap();

@@ -504,6 +504,27 @@ body.char-aziz .btn-primary {
   background: linear-gradient(135deg, #3b82f6, #0ea5e9);
 }
 
+body.char-aziz .hint-chip kbd {
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+.settings-char-selector {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.settings-char-option {
+  justify-content: center;
+  width: 100%;
+  border-radius: var(--radius-lg);
+}
+
+.settings-char-option[aria-checked="true"] {
+  transform: scale(1.02);
+}
+
 .control-hint {
   display: inline-flex;
   align-items: center;

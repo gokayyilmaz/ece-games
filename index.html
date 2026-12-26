@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=2">
 </head>
 <body>
   <!-- Arka plan süsleri -->
@@ -201,6 +201,20 @@
       </div>
 
       <div class="setting-group">
+        <span class="setting-label">Karakter Seçimi</span>
+        <div class="settings-char-selector" role="radiogroup" aria-label="Ayarlardan karakter seçimi">
+          <button type="button" class="char-option settings-char-option" data-character="ece" role="radio" aria-checked="true">
+            <img class="char-avatar" src="assets/ece-idle.png" alt="" aria-hidden="true" draggable="false">
+            <span class="char-name">Ece</span>
+          </button>
+          <button type="button" class="char-option settings-char-option" data-character="aziz" role="radio" aria-checked="false">
+            <img class="char-avatar" src="assets/aziz-idle.png" alt="" aria-hidden="true" draggable="false">
+            <span class="char-name">Aziz</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="setting-group">
         <span class="setting-label">Zorluk Modu</span>
         <div class="mode-selector" role="radiogroup" aria-label="Zorluk modu seçimi">
           <button type="button" class="mode-option" id="mode-stressfree" data-mode="stressfree" role="radio" aria-checked="true">
@@ -240,6 +254,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/app.js?v=2"></script>
 </body>
 </html>
