@@ -2,7 +2,7 @@
  * Oyun 3: 🌈 Gökkuşağı Kulesi
  * Yukarıda yavaşça sallanan renkli blokları tek tuş/dokunuşla üst üste bırak!
  */
-import { drawCloud, drawRoundedRect, drawSpriteBottom, drawStar, lerpColor } from '../engine.js?v=4';
+import { drawCloud, drawRoundedRect, drawSpriteBottom, drawStar, lerpColor } from '../engine.js?v=5';
 
 const BLOCK_COLORS = [
   { top: '#ff85b3', side: '#f45b92' },
@@ -66,17 +66,77 @@ export class RainbowTowerGame {
     this.hooks.onLivesChange(this.lives);
   }
 
+  _calcSwingAmp(width) {
+    const maxSafe = Math.max(24, this.w / 2 - width / 2 - 16);
+    return Math.min(this.w * 0.32, maxSafe);
+  }
+
+  _calcTargetCameraY() {
+    const top = this.blocks[this.blocks.length - 1];
+    if (!top) return 0;
+    const desiredScreenTop = this.h * 0.68;
+    const minNeededForSwing = this.swingBlock ? 172 - this.swingBlock.y : 0;
+    return Math.max(0, desiredScreenTop - top.y, minNeededForSwing);
+  }
+
   resize(w, h) {
-    const dx = (w - this.w) / 2;
+    const oldW = this.w;
+    const oldH = this.h;
+    const oldBaseY = this.baseY;
+    const oldBlockH = this.blockH;
+    const oldInitialW = this.initialW || Math.max(150, Math.min(230, oldW * 0.42));
+
     this.w = w;
     this.h = h;
     this.blockH = Math.max(34, Math.min(48, this.h * 0.068));
     this.baseY = this.h * 0.82;
-    for (const b of this.blocks) {
-      b.x += dx;
+    this.initialW = Math.max(150, Math.min(230, this.w * 0.42));
+    this.minW = this.initialW * 0.6;
+
+    const wRatio = this.initialW / Math.max(1, oldInitialW);
+    const oldCenterX = oldW / 2;
+    const newCenterX = this.w / 2;
+
+    for (let i = 0; i < this.blocks.length; i++) {
+      const b = this.blocks[i];
+      b.x = newCenterX + (b.x - oldCenterX) * wRatio;
+      b.w = Math.max(this.minW, Math.min(this.initialW, b.w * wRatio));
+      b.h = this.blockH;
+      b.y = this.baseY - i * this.blockH;
     }
-    if (this.swingBlock) this.swingBlock.x += dx;
-    if (this.fallingBlock) this.fallingBlock.x += dx;
+
+    const top = this.blocks[this.blocks.length - 1];
+    if (top) {
+      const gap = Math.max(150, Math.min(220, this.h * 0.26));
+      if (this.swingBlock) {
+        this.swingBlock.w = Math.max(this.minW, Math.min(this.initialW, this.swingBlock.w * wRatio));
+        this.swingBlock.h = this.blockH;
+        this.swingBlock.y = top.y - this.blockH - gap;
+        this.swingBlock.amp = this._calcSwingAmp(this.swingBlock.w);
+        this.swingBlock.x = newCenterX + Math.sin(this.swingBlock.phase) * this.swingBlock.amp;
+      }
+      if (this.fallingBlock) {
+        const oldTopY = oldBaseY - (this.blocks.length - 1) * oldBlockH;
+        const oldTargetY = oldTopY - oldBlockH;
+        const distAboveTarget = Math.max(0, oldTargetY - this.fallingBlock.y);
+        const newTargetY = top.y - this.blockH;
+        const yScale = this.h / Math.max(1, oldH);
+        this.fallingBlock.x = newCenterX + (this.fallingBlock.x - oldCenterX) * wRatio;
+        this.fallingBlock.w = Math.max(this.minW, Math.min(this.initialW, this.fallingBlock.w * wRatio));
+        this.fallingBlock.h = this.blockH;
+        this.fallingBlock.y = Math.min(newTargetY, newTargetY - distAboveTarget * yScale);
+      }
+    }
+
+    if (this.bgStars && oldW > 0 && oldH > 0) {
+      for (const s of this.bgStars) {
+        s.x = (s.x / oldW) * this.w;
+        s.y = (s.y / oldH) * this.h;
+      }
+    }
+
+    this.targetCameraY = this._calcTargetCameraY();
+    this.cameraY = this.targetCameraY;
   }
 
   _spawnSwingBlock() {
@@ -85,7 +145,7 @@ export class RainbowTowerGame {
     const gap = Math.max(150, Math.min(220, this.h * 0.26));
     const swingY = top.y - this.blockH - gap;
     // Mobil dar ekranlarda bloğun kenardan taşmasını engelle
-    const safeAmp = Math.max(48, Math.min(this.w * 0.32, this.w / 2 - width / 2 - 16));
+    const safeAmp = this._calcSwingAmp(width);
     this.swingBlock = {
       x: this.w / 2,
       y: swingY,
@@ -137,10 +197,7 @@ export class RainbowTowerGame {
     }
 
     // Yumuşak kamera yükselmesi (üstteki sallanan blok HUD altına saklanmaz)
-    const top = this.blocks[this.blocks.length - 1];
-    const desiredScreenTop = this.h * 0.68;
-    const minNeededForSwing = this.swingBlock ? 172 - this.swingBlock.y : 0;
-    this.targetCameraY = Math.max(0, desiredScreenTop - top.y, minNeededForSwing);
+    this.targetCameraY = this._calcTargetCameraY();
     this.cameraY += (this.targetCameraY - this.cameraY) * Math.min(1, dt * 4.5);
   }
 
@@ -267,10 +324,11 @@ export class RainbowTowerGame {
     }
 
     // Çimen taban
+    const groundDepth = Math.max(240, h);
     ctx.fillStyle = '#5ed179';
-    ctx.fillRect(0, this.baseY + this.blockH - 8, w, 240);
+    ctx.fillRect(0, this.baseY + this.blockH - 8, w, groundDepth);
     ctx.fillStyle = '#a97b4f';
-    ctx.fillRect(0, this.baseY + this.blockH + 22, w, 220);
+    ctx.fillRect(0, this.baseY + this.blockH + 22, w, groundDepth);
 
     // Dizilen bloklar
     for (let i = 0; i < this.blocks.length; i++) {

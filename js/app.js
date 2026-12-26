@@ -1,15 +1,15 @@
 /**
  * Ece'nin Oyun Dünyası — Ana Uygulama Kontrolcüsü
  */
-import { sound } from './audio.js?v=4';
-import { getCharacter } from './characters.js?v=4';
-import { GameEngine, loadSprites } from './engine.js?v=4';
-import { ButterflyFlyGame } from './games/butterfly-fly.js?v=4';
-import { ForestJumpGame } from './games/forest-jump.js?v=4';
-import { RainbowTowerGame } from './games/rainbow-tower.js?v=4';
-import { SpacePlanetsGame } from './games/space-planets.js?v=4';
-import { StarFishingGame } from './games/star-fishing.js?v=4';
-import { StarRoadGame } from './games/star-road.js?v=4';
+import { sound } from './audio.js?v=5';
+import { getCharacter } from './characters.js?v=5';
+import { GameEngine, isInteractiveTarget, loadSprites } from './engine.js?v=5';
+import { ButterflyFlyGame } from './games/butterfly-fly.js?v=5';
+import { ForestJumpGame } from './games/forest-jump.js?v=5';
+import { RainbowTowerGame } from './games/rainbow-tower.js?v=5';
+import { SpacePlanetsGame } from './games/space-planets.js?v=5';
+import { StarFishingGame } from './games/star-fishing.js?v=5';
+import { StarRoadGame } from './games/star-road.js?v=5';
 import {
   STICKERS,
   addStars,
@@ -17,7 +17,7 @@ import {
   setCharacter,
   setMode,
   setSoundEnabled,
-} from './storage.js?v=4';
+} from './storage.js?v=5';
 
 const GAME_META = {
   forest: { title: 'Ormanda Zıpla', hint: 'Zıplamak için Boşluk veya Dokun! (2x = Kelebek Çırpışı)' },
@@ -77,8 +77,19 @@ let lastMilestone = 0;
 let roundEndedAt = 0;
 let hintTimeout = null;
 let toastTimeout = null;
+let stickersOpenedByPointer = false;
+
+function canPlayGameMusic() {
+  return Boolean(
+    activeGameKey &&
+    els.roundOverlay.hidden &&
+    !document.querySelector('dialog[open]') &&
+    !document.hidden
+  );
+}
 
 const engine = new GameEngine(els.canvas, {
+  isInputBlocked: () => !els.roundOverlay.hidden,
   onAction: () => {
     sound.unlock();
     if (!els.tapHint.hidden) {
@@ -88,8 +99,8 @@ const engine = new GameEngine(els.canvas, {
   onVisibilityChange: (hidden) => {
     if (hidden) {
       sound.pauseMusic();
-    } else if (activeGameKey && !document.querySelector('dialog[open]') && els.roundOverlay.hidden) {
-      sound.resumeMusic();
+    } else if (canPlayGameMusic()) {
+      sound.startMusic();
     }
   },
 });
@@ -312,12 +323,12 @@ function renderStickers() {
   els.stickersGrid.innerHTML = '';
   for (const sticker of STICKERS) {
     const unlocked = st.unlockedStickers.includes(sticker.id);
-    const tile = document.createElement('button');
-    tile.type = 'button';
-    tile.className = `sticker-tile ${unlocked ? 'unlocked' : 'locked'}`;
+    const tile = document.createElement(unlocked ? 'button' : 'div');
     if (unlocked) {
+      tile.type = 'button';
       tile.style.background = `linear-gradient(155deg, ${sticker.color}, #ffffff)`;
     }
+    tile.className = `sticker-tile ${unlocked ? 'unlocked' : 'locked'}`;
     tile.innerHTML = `
       <span class="sticker-emoji" aria-hidden="true">${sticker.emoji}</span>
       <span class="sticker-name">${sticker.name}</span>
@@ -360,20 +371,21 @@ function initEvents() {
     if (activeGameKey) startGame(activeGameKey);
   });
 
-  els.soundBtn.addEventListener('click', () => {
+  els.soundBtn.addEventListener('click', (e) => {
     const next = !getState().soundEnabled;
     setSoundEnabled(next);
     syncSoundUI();
     if (next) {
       sound.playTap();
-      if (activeGameKey) sound.startMusic();
+      if (canPlayGameMusic()) sound.startMusic();
     }
-    if (document.activeElement instanceof HTMLElement) {
+    if (e.detail > 0 && document.activeElement instanceof HTMLElement) {
       document.activeElement.blur();
     }
   });
 
-  els.stickersBtn.addEventListener('click', () => {
+  els.stickersBtn.addEventListener('click', (e) => {
+    stickersOpenedByPointer = e.detail > 0;
     sound.unlock();
     sound.playTap();
     if (activeGameKey) {
@@ -385,10 +397,14 @@ function initEvents() {
   });
 
   els.stickersDialog.addEventListener('close', () => {
+    if (stickersOpenedByPointer && document.activeElement === els.stickersBtn) {
+      els.stickersBtn.blur();
+    }
+    stickersOpenedByPointer = false;
     if (activeGameKey && !document.querySelector('dialog[open]')) {
       engine.setPaused(false);
-      if (els.roundOverlay.hidden) {
-        sound.resumeMusic();
+      if (canPlayGameMusic()) {
+        sound.startMusic();
       }
     }
   });
@@ -463,13 +479,14 @@ function initEvents() {
   });
   setupRadioGroupKeyboard(els.modeButtons, selectMode);
 
-  // Tur sonu ekranındayken tek tuşla (Space/Enter) tekrar oynama
+  // Tur sonu ekranındayken tek tuşla (Space/Enter) tekrar oynama (odak bir butonda değilse)
   window.addEventListener('keydown', (e) => {
     if (!activeGameKey || els.roundOverlay.hidden) return;
     if (document.querySelector('dialog[open]')) return;
-    if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) {
-      if (performance.now() - roundEndedAt > 650) {
-        e.preventDefault();
+    if (e.code === 'Space' || e.code === 'Enter') {
+      if (isInteractiveTarget(e.target)) return;
+      e.preventDefault();
+      if (!e.repeat && performance.now() - roundEndedAt > 650) {
         startGame(activeGameKey);
       }
     }

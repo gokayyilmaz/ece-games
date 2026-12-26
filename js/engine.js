@@ -1,7 +1,15 @@
 /**
  * Ece'nin Oyun Dünyası — Ortak Oyun Motoru, Görsel Yükleyici & Parçacık Sistemi
  */
-import { CHARACTERS } from './characters.js?v=4';
+import { CHARACTERS } from './characters.js?v=5';
+
+const INTERACTIVE_CONTROL_SELECTOR =
+  'button, a[href], input, select, textarea, summary, [role="button"], [role="radio"]';
+
+export function isInteractiveTarget(target) {
+  const el = target instanceof Element ? target : document.activeElement;
+  return Boolean(el instanceof Element && el.closest(INTERACTIVE_CONTROL_SELECTOR));
+}
 
 export const SPRITE_PATHS = CHARACTERS.ece.sprites;
 
@@ -368,12 +376,13 @@ export function lerpColor(hexA, hexB, t) {
 }
 
 export class GameEngine {
-  constructor(canvas, { onAction, onResize, onVisibilityChange }) {
+  constructor(canvas, { onAction, onResize, onVisibilityChange, isInputBlocked }) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.onAction = onAction;
     this.onResize = onResize;
     this.onVisibilityChange = onVisibilityChange;
+    this.isInputBlocked = isInputBlocked;
     this.width = window.innerWidth;
     this.height = window.innerHeight;
     this.dpr = 1;
@@ -426,9 +435,13 @@ export class GameEngine {
 
   _handleKeyDown(e) {
     if (!this.running || this.paused) return;
-    // Modal açıksa tuşları oyuna gönderme
+    // Modal veya tur sonu ekranı açıksa tuşları oyuna gönderme
     if (document.querySelector('dialog[open]')) return;
+    if (this.isInputBlocked && this.isInputBlocked()) return;
     if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'Enter') {
+      if ((e.code === 'Space' || e.code === 'Enter') && isInteractiveTarget(e.target)) {
+        return;
+      }
       e.preventDefault();
       if (e.repeat) return;
       if (this.onAction) this.onAction();
@@ -441,6 +454,7 @@ export class GameEngine {
   _handlePointerDown(e) {
     if (!this.running || this.paused) return;
     if (document.querySelector('dialog[open]')) return;
+    if (this.isInputBlocked && this.isInputBlocked()) return;
     e.preventDefault();
     if (this.onAction) this.onAction();
     if (this.currentGame && this.currentGame.onAction) {

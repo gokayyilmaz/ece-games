@@ -2,7 +2,7 @@
  * Oyun 5: 🚗 Yıldız Yolu
  * Güneşli 2 şeritli yolda tek tuş/dokunuşla şerit değiştir, yıldızları ve hediyeleri topla!
  */
-import { drawButterfly, drawRoundedRect, drawSpriteBottom, drawStar } from '../engine.js?v=4';
+import { drawButterfly, drawRoundedRect, drawSpriteBottom, drawStar } from '../engine.js?v=5';
 
 export class StarRoadGame {
   constructor(hooks) {

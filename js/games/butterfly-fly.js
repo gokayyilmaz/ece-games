@@ -2,7 +2,7 @@
  * Oyun 2: 🦋 Kelebekle Uç
  * Mor kelebek kanatlı Ece gökyüzünde yumuşakça süzülür, gökkuşağı halkalarından geçer ve yıldız toplar.
  */
-import { drawCloud, drawSpriteCenter, drawStar } from '../engine.js?v=4';
+import { drawCloud, drawSpriteCenter, drawStar } from '../engine.js?v=5';
 
 export class ButterflyFlyGame {
   constructor(hooks) {
@@ -24,7 +24,7 @@ export class ButterflyFlyGame {
     this.cloudEnemyTimer = 2.6;
     this.speed = 185;
     this.eceH = this._calcEceHeight();
-    this.eceX = Math.max(100, this.w * 0.25);
+    this.eceX = this._calcEceX();
     this.eceY = this.h * 0.45;
     this.vy = -40;
     this.rings = [];
@@ -43,7 +43,12 @@ export class ButterflyFlyGame {
   }
 
   _calcEceHeight() {
-    return Math.max(88, Math.min(138, this.h * 0.2));
+    return Math.max(84, Math.min(138, this.h * 0.2, this.w * 0.26));
+  }
+
+  _calcEceX() {
+    // Aziz'in kanat açıklığı (peak flap ~1.16 * eceH) sol kenardan taşmasın
+    return Math.max(100, this.w * 0.25, Math.ceil(this.eceH * 1.18) + 8);
   }
 
   init(w, h) {
@@ -57,7 +62,7 @@ export class ButterflyFlyGame {
     this.w = w;
     this.h = h;
     this.eceH = this._calcEceHeight();
-    this.eceX = Math.max(100, this.w * 0.25);
+    this.eceX = this._calcEceX();
     const minY = 122 + this.eceH * 0.5;
     const maxY = Math.max(minY + 40, this.h - Math.max(16, this.eceH * 0.48));
     this.eceY = Math.max(minY, Math.min(maxY, this.eceY));

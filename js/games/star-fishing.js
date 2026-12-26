@@ -2,7 +2,7 @@
  * Oyun 4: 🎣 Yıldız Balıkçısı
  * Ece/Aziz güneşli denizde teknesiyle süzülür, tek tuş/dokunuşla oltasını atıp mutlu balıkları yakalar!
  */
-import { drawCloud, drawRoundedRect, drawSpriteBottom, drawStar } from '../engine.js?v=4';
+import { drawCloud, drawRoundedRect, drawSpriteBottom, drawStar } from '../engine.js?v=5';
 
 const FISH_PALETTES = [
   { body: '#ff7eb6', fin: '#ffc2df', stripe: '#fff0f7' },

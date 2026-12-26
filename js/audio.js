@@ -28,6 +28,7 @@ class SoundManager {
     this.melodyIdx = 0;
     this.lastPraiseAt = 0;
     this.musicPlaying = false;
+    this.musicPaused = false;
   }
 
   configure({ soundEnabled, voiceEnabled, praisePhrases }) {
@@ -35,12 +36,16 @@ class SoundManager {
       this.soundEnabled = soundEnabled;
       if (!soundEnabled) {
         this.stopMusic();
-      } else if (this.ctx && this.ctx.state === 'running' && this.musicPlaying) {
+        this.stopSpeech();
+      } else if (this.ctx && this.ctx.state === 'running' && this.musicPlaying && !this.musicPaused) {
         this._startMusicLoop();
       }
     }
     if (typeof voiceEnabled === 'boolean') {
       this.voiceEnabled = voiceEnabled;
+      if (!voiceEnabled) {
+        this.stopSpeech();
+      }
     }
     if (Array.isArray(praisePhrases) && praisePhrases.length > 0) {
       this.praisePhrases = praisePhrases;
@@ -87,6 +92,7 @@ class SoundManager {
 
   startMusic() {
     this.musicPlaying = true;
+    this.musicPaused = false;
     this.unlock();
     if (!this.soundEnabled || !this.ctx) return;
     this._startMusicLoop();
@@ -95,8 +101,8 @@ class SoundManager {
   _startMusicLoop() {
     if (this.musicTimer) return;
     const step = () => {
-      if (!this.soundEnabled || !this.musicPlaying) {
-        this.stopMusic();
+      if (!this.soundEnabled || !this.musicPlaying || this.musicPaused) {
+        this.pauseMusic();
         return;
       }
       const freq = MELODY_NOTES[this.melodyIdx % MELODY_NOTES.length];
@@ -112,6 +118,7 @@ class SoundManager {
 
   stopMusic() {
     this.musicPlaying = false;
+    this.musicPaused = false;
     if (this.musicTimer) {
       window.clearTimeout(this.musicTimer);
       this.musicTimer = null;
@@ -119,6 +126,7 @@ class SoundManager {
   }
 
   pauseMusic() {
+    this.musicPaused = true;
     if (this.musicTimer) {
       window.clearTimeout(this.musicTimer);
       this.musicTimer = null;
@@ -126,9 +134,20 @@ class SoundManager {
   }
 
   resumeMusic() {
+    this.musicPaused = false;
     if (!this.soundEnabled || !this.musicPlaying) return;
     this.unlock();
     this._startMusicLoop();
+  }
+
+  stopSpeech() {
+    try {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    } catch {
+      // SpeechSynthesis desteklenmiyorsa sessizce geç
+    }
   }
 
   playGiggle() {
