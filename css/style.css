@@ -385,6 +385,125 @@ main {
   text-wrap: balance;
 }
 
+/* Karakter Seçici */
+.character-picker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.char-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-block-size: 56px;
+  padding: 0.35rem 1.05rem 0.35rem 0.55rem;
+  border: 4px solid #fff;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 1.15rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.char-option:hover {
+  transform: translateY(-2px) scale(1.03);
+}
+
+.char-option:active {
+  transform: scale(0.95);
+}
+
+.char-option:focus-visible {
+  outline: 4px solid var(--purple);
+  outline-offset: 3px;
+}
+
+.char-option[aria-checked="true"] {
+  background: linear-gradient(135deg, #fff0f7, #f0e6ff);
+  border-color: var(--purple);
+  transform: scale(1.05);
+  box-shadow: 0 10px 22px rgba(116, 68, 223, 0.24);
+}
+
+.char-option[data-character="aziz"][aria-checked="true"] {
+  background: linear-gradient(135deg, #e0f2fe, #fff3c4);
+  border-color: #2563eb;
+  color: #1e3a8a;
+  box-shadow: 0 10px 22px rgba(37, 99, 235, 0.24);
+}
+
+.char-avatar {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  object-position: top;
+  flex-shrink: 0;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.12));
+}
+
+.char-name {
+  line-height: 1;
+}
+
+/* Aziz pastel teması */
+body.char-aziz {
+  --bg-top: #cfe9ff;
+  --bg-mid: #d9f2e6;
+  --bg-bot: #fff0c8;
+  --pink: #3b82f6;
+  --pink-dark: #2563eb;
+  --purple: #2563eb;
+  --purple-dark: #1d4ed8;
+}
+
+body.char-aziz .hero-title {
+  color: #1e3a8a;
+  text-shadow: 0 3px 0 #ffffff, 0 8px 18px rgba(37, 99, 235, 0.2);
+}
+
+body.char-aziz .hero-halo {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.92) 0%, rgba(186, 230, 253, 0.42) 65%, transparent 100%);
+}
+
+body.char-aziz .round-card {
+  background: linear-gradient(160deg, #f0f9ff 0%, #fffbeb 100%);
+}
+
+body.char-aziz .round-card h2 {
+  color: #1e3a8a;
+}
+
+body.char-aziz .play-chip {
+  background: linear-gradient(135deg, #3b82f6, #0ea5e9);
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.35);
+}
+
+body.char-aziz .mode-badge {
+  color: #1d4ed8;
+  border-color: rgba(37, 99, 235, 0.28);
+}
+
+body.char-aziz .celebration-toast {
+  background: linear-gradient(135deg, #fde047, #7dd3fc);
+  color: #1e3a8a;
+}
+
+body.char-aziz .tap-hint {
+  border-color: #2563eb;
+  color: #1d4ed8;
+}
+
+body.char-aziz .btn-primary {
+  background: linear-gradient(135deg, #3b82f6, #0ea5e9);
+}
+
 .control-hint {
   display: inline-flex;
   align-items: center;
@@ -1080,5 +1199,16 @@ main {
 
   .hud-title {
     display: none;
+  }
+
+  .char-option {
+    min-block-size: 50px;
+    padding: 0.28rem 0.9rem 0.28rem 0.45rem;
+    font-size: 1.05rem;
+  }
+
+  .char-avatar {
+    width: 38px;
+    height: 38px;
   }
 }

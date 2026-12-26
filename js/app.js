@@ -2,6 +2,7 @@
  * Ece'nin Oyun Dünyası — Ana Uygulama Kontrolcüsü
  */
 import { sound } from './audio.js';
+import { getCharacter } from './characters.js';
 import { GameEngine, loadSprites } from './engine.js';
 import { ButterflyFlyGame } from './games/butterfly-fly.js';
 import { ForestJumpGame } from './games/forest-jump.js';
@@ -11,6 +12,7 @@ import {
   addStars,
   getState,
   resetProgress,
+  setCharacter,
   setMode,
   setSoundEnabled,
   setVoiceEnabled,
@@ -39,8 +41,12 @@ const els = {
   stickersDialog: document.getElementById('stickers-dialog'),
   stickersGrid: document.getElementById('stickers-grid'),
   albumStars: document.getElementById('album-stars'),
+  heroTitle: document.getElementById('hero-title'),
   heroEceBtn: document.getElementById('hero-ece-btn'),
   heroEce: document.getElementById('hero-ece'),
+  charButtons: Array.from(document.querySelectorAll('[data-character]')),
+  roundCharImg: document.getElementById('round-char-img'),
+  roundTitle: document.getElementById('round-title'),
   parentBtn: document.getElementById('parent-btn'),
   parentDialog: document.getElementById('parent-dialog'),
   modeStressfree: document.getElementById('mode-stressfree'),
@@ -62,7 +68,7 @@ const els = {
   toastText: document.getElementById('toast-text'),
 };
 
-let sprites = {};
+let spritesByChar = {};
 let activeGameKey = null;
 let currentLives = 3;
 let previousBest = 0;
@@ -91,12 +97,14 @@ const engine = new GameEngine(els.canvas, {
 
 const gameHooks = {
   get sprites() {
-    return sprites;
+    const charId = getState().character;
+    return spritesByChar[charId] || spritesByChar.ece || {};
   },
   particles: engine.particles,
   sound,
   getMode: () => getState().mode,
   onScore: (delta, runScore) => {
+    const char = getCharacter(getState().character);
     els.runScore.textContent = String(runScore);
     const unlocked = addStars(activeGameKey, delta, runScore);
     syncCounters();
@@ -105,11 +113,11 @@ const gameHooks = {
       const s = unlocked[0];
       showToast(s.emoji, `Yeni Çıkartma: ${s.name}!`);
       sound.playFanfare();
-      sound.speakPraise(`Yaşasın Ece! ${s.name} kazandın!`, true);
+      sound.speakPraise(char.stickerVoice(s.name), true);
       engine.particles.burst(engine.width / 2, engine.height * 0.35, 28, 'confetti');
     } else if (runScore >= lastMilestone + 10) {
       lastMilestone = Math.floor(runScore / 10) * 10;
-      showToast('🎉', `Harika Ece! ${runScore} yıldız!`);
+      showToast('🎉', char.milestoneToast(runScore));
       sound.speakPraise();
       engine.particles.burst(engine.width / 2, engine.height * 0.32, 20, 'confetti');
     }
@@ -119,10 +127,11 @@ const gameHooks = {
     syncHudMode();
   },
   onGameOver: (finalScore) => {
+    const char = getCharacter(getState().character);
     roundEndedAt = performance.now();
     sound.pauseMusic();
     sound.playFanfare();
-    sound.speakPraise('Harika oynadın Ece!', true);
+    sound.speakPraise(char.roundVoice, true);
     els.roundScore.textContent = String(finalScore);
     els.roundBestLine.hidden = !(finalScore > previousBest && finalScore > 0);
     els.roundOverlay.hidden = false;
@@ -166,6 +175,45 @@ function syncHudMode() {
   } else {
     els.hudMode.textContent = '🌟 Stressiz';
   }
+}
+
+function syncCharacterUI() {
+  const char = getCharacter(getState().character);
+  document.body.classList.toggle('char-aziz', char.id === 'aziz');
+  document.body.classList.toggle('char-ece', char.id !== 'aziz');
+  document.title = char.pageTitle;
+  if (els.heroTitle) els.heroTitle.textContent = char.possessiveTitle;
+  if (els.heroEce) {
+    els.heroEce.src = char.sprites.idle;
+    els.heroEce.alt = char.idleAlt;
+  }
+  if (els.heroEceBtn) {
+    els.heroEceBtn.setAttribute('aria-label', char.waveAria);
+  }
+  if (els.roundCharImg) {
+    els.roundCharImg.src = char.sprites.idle;
+    els.roundCharImg.alt = char.happyAlt;
+  }
+  if (els.roundTitle) {
+    els.roundTitle.textContent = char.roundTitle;
+  }
+  els.charButtons.forEach((btn) => {
+    btn.setAttribute('aria-checked', String(btn.dataset.character === char.id));
+  });
+  sound.configure({ praisePhrases: char.praisePhrases });
+}
+
+function triggerHeroWave(char) {
+  els.heroEce.classList.remove('wave-bounce');
+  void els.heroEce.offsetWidth;
+  els.heroEce.classList.add('wave-bounce');
+  const spark = document.createElement('span');
+  spark.className = 'hero-sparkle-pop';
+  spark.setAttribute('aria-hidden', 'true');
+  const icons = char.sparkleIcons;
+  spark.textContent = icons[Math.floor(Math.random() * icons.length)];
+  els.heroEceBtn.appendChild(spark);
+  window.setTimeout(() => spark.remove(), 900);
 }
 
 function syncSoundUI() {
@@ -343,20 +391,32 @@ function initEvents() {
 
   if (els.heroEceBtn) {
     els.heroEceBtn.addEventListener('click', () => {
+      const char = getCharacter(getState().character);
       sound.playGiggle();
-      sound.speakPraise('Merhaba Ece! Hadi oynayalım!', true);
-      els.heroEce.classList.remove('wave-bounce');
-      void els.heroEce.offsetWidth;
-      els.heroEce.classList.add('wave-bounce');
-      const spark = document.createElement('span');
-      spark.className = 'hero-sparkle-pop';
-      spark.setAttribute('aria-hidden', 'true');
-      const icons = ['🦋', '✨', '💖', '⭐', '🌸'];
-      spark.textContent = icons[Math.floor(Math.random() * icons.length)];
-      els.heroEceBtn.appendChild(spark);
-      window.setTimeout(() => spark.remove(), 900);
+      sound.speakPraise(char.greeting, true);
+      triggerHeroWave(char);
     });
   }
+
+  els.charButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextId = btn.dataset.character;
+      const changed = getState().character !== nextId;
+      if (changed) {
+        setCharacter(nextId);
+        syncCharacterUI();
+        const char = getCharacter(nextId);
+        sound.unlock();
+        sound.playGiggle();
+        sound.speakPraise(char.greeting, true);
+        triggerHeroWave(char);
+      } else {
+        sound.unlock();
+        sound.playTap();
+      }
+      btn.blur();
+    });
+  });
 
   // Tur sonu ekranındayken tek tuşla (Space/Enter) tekrar oynama
   window.addEventListener('keydown', (e) => {
@@ -428,8 +488,9 @@ async function boot() {
   syncCounters();
   syncSoundUI();
   syncModeUI();
+  syncCharacterUI();
   initEvents();
-  sprites = await loadSprites();
+  spritesByChar = await loadSprites();
 }
 
 boot();

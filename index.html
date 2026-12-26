@@ -62,7 +62,17 @@
           </button>
         </div>
         <div class="hero-text">
-          <h1 class="hero-title">Ece'nin Oyun Dünyası</h1>
+          <h1 id="hero-title" class="hero-title">Ece'nin Oyun Dünyası</h1>
+          <div class="character-picker" role="radiogroup" aria-label="Karakter seçimi">
+            <button type="button" class="char-option" data-character="ece" role="radio" aria-checked="true">
+              <img class="char-avatar" src="assets/ece-idle.png" alt="" aria-hidden="true" draggable="false">
+              <span class="char-name">Ece</span>
+            </button>
+            <button type="button" class="char-option" data-character="aziz" role="radio" aria-checked="false">
+              <img class="char-avatar" src="assets/aziz-idle.png" alt="" aria-hidden="true" draggable="false">
+              <span class="char-name">Aziz</span>
+            </button>
+          </div>
           <div class="control-hint">
             <span class="hint-chip"><kbd>Boşluk</kbd> tuşu</span>
             <span class="hint-or">veya</span>
@@ -148,8 +158,8 @@
       <!-- Neşeli Tur Sonu Ekranı (3 Kalp Modu için) -->
       <div id="round-overlay" class="round-overlay" hidden>
         <div class="round-card">
-          <img class="round-ece" src="assets/ece-idle.png" alt="Mutlu Ece" draggable="false">
-          <h2>Harika Oynadın Ece! 🌟</h2>
+          <img id="round-char-img" class="round-ece" src="assets/ece-idle.png" alt="Mutlu Ece" draggable="false">
+          <h2 id="round-title">Harika Oynadın Ece! 🌟</h2>
           <p class="round-score-line">Bu turda <strong id="round-score">0</strong> yıldız kazandın!</p>
           <p class="round-best-line" id="round-best-line" hidden>🎉 Yeni rekor!</p>
           <div class="round-actions">
@@ -214,7 +224,7 @@
         <label class="toggle-row" for="voice-toggle">
           <span>
             <strong>Türkçe Tebrik Sesi</strong>
-            <small>Kutlamalarda "Harika Ece!", "Süper!" der</small>
+            <small>Kutlamalarda "Harika Ece!", "Harika Aziz!" der</small>
           </span>
           <input id="voice-toggle" type="checkbox" checked>
         </label>

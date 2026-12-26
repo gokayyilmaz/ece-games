@@ -1,31 +1,42 @@
 /**
  * Ece'nin Oyun Dünyası — Ortak Oyun Motoru, Görsel Yükleyici & Parçacık Sistemi
  */
-export const SPRITE_PATHS = {
-  idle: 'assets/ece-idle.png',
-  run1: 'assets/ece-run-1.png',
-  jump: 'assets/ece-jump.png',
-  fly: 'assets/ece-fly.png',
-};
+import { CHARACTERS } from './characters.js';
+
+export const SPRITE_PATHS = CHARACTERS.ece.sprites;
 
 export function loadSprites() {
-  const sprites = {};
-  const promises = Object.entries(SPRITE_PATHS).map(
-    ([key, src]) =>
-      new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => {
-          sprites[key] = img;
-          resolve();
-        };
-        img.onerror = () => {
-          sprites[key] = null;
-          resolve();
-        };
-        img.src = src;
-      })
-  );
-  return Promise.all(promises).then(() => sprites);
+  const spritesByChar = {};
+  const cache = new Map();
+  const promises = [];
+
+  const loadImage = (src) => {
+    if (!cache.has(src)) {
+      cache.set(
+        src,
+        new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = src;
+        })
+      );
+    }
+    return cache.get(src);
+  };
+
+  for (const [charId, charData] of Object.entries(CHARACTERS)) {
+    spritesByChar[charId] = {};
+    for (const [key, src] of Object.entries(charData.sprites)) {
+      promises.push(
+        loadImage(src).then((img) => {
+          spritesByChar[charId][key] = img;
+        })
+      );
+    }
+  }
+
+  return Promise.all(promises).then(() => spritesByChar);
 }
 
 export class ParticleSystem {

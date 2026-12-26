@@ -2,7 +2,7 @@
  * Oyun 2: 🦋 Kelebekle Uç
  * Mor kelebek kanatlı Ece gökyüzünde yumuşakça süzülür, gökkuşağı halkalarından geçer ve yıldız toplar.
  */
-import { drawCloud, drawSpriteCenter, drawStar } from '../engine.js';
+import { drawButterfly, drawCloud, drawSpriteCenter, drawStar } from '../engine.js';
 
 export class ButterflyFlyGame {
   constructor(hooks) {
@@ -291,11 +291,22 @@ export class ButterflyFlyGame {
       this._drawRainCloud(ctx, rc.x, rc.y);
     }
 
-    // Ece (uçan poz + kanat çırpış nabzı)
+    // Ece/Aziz (uçan poz + kanat çırpış nabzı)
     const tilt = Math.max(-0.26, Math.min(0.28, this.vy * 0.0008));
     const flapPulse = this.flapAnim > 0 ? Math.sin((this.flapAnim / 0.24) * Math.PI) * 0.09 : 0;
     const blink = this.invuln > 0 && Math.floor(this.invuln * 10) % 2 === 0 ? 0.5 : 1;
-    drawSpriteCenter(ctx, this.hooks.sprites.fly, this.eceX, this.eceY, this.eceH, {
+    const flySprite = this.hooks.sprites.fly;
+    if (flySprite && flySprite === this.hooks.sprites.run1) {
+      drawButterfly(
+        ctx,
+        this.eceX - this.eceH * 0.14,
+        this.eceY - this.eceH * 0.04,
+        this.eceH * 0.42,
+        this.time,
+        '#38bdf8'
+      );
+    }
+    drawSpriteCenter(ctx, flySprite, this.eceX, this.eceY, this.eceH, {
       rotation: tilt,
       scaleX: 1 - flapPulse * 0.6,
       scaleY: 1 + flapPulse,

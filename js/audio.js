@@ -23,13 +23,14 @@ class SoundManager {
     this.ctx = null;
     this.soundEnabled = true;
     this.voiceEnabled = true;
+    this.praisePhrases = PRAISE_PHRASES;
     this.musicTimer = null;
     this.melodyIdx = 0;
     this.lastPraiseAt = 0;
     this.musicPlaying = false;
   }
 
-  configure({ soundEnabled, voiceEnabled }) {
+  configure({ soundEnabled, voiceEnabled, praisePhrases }) {
     if (typeof soundEnabled === 'boolean') {
       this.soundEnabled = soundEnabled;
       if (!soundEnabled) {
@@ -40,6 +41,9 @@ class SoundManager {
     }
     if (typeof voiceEnabled === 'boolean') {
       this.voiceEnabled = voiceEnabled;
+    }
+    if (Array.isArray(praisePhrases) && praisePhrases.length > 0) {
+      this.praisePhrases = praisePhrases;
     }
   }
 
@@ -203,7 +207,8 @@ class SoundManager {
     if (!force && now - this.lastPraiseAt < 4000) return;
     this.lastPraiseAt = now;
     try {
-      const phrase = customText || PRAISE_PHRASES[Math.floor(Math.random() * PRAISE_PHRASES.length)];
+      const list = this.praisePhrases && this.praisePhrases.length > 0 ? this.praisePhrases : PRAISE_PHRASES;
+      const phrase = customText || list[Math.floor(Math.random() * list.length)];
       const utter = new SpeechSynthesisUtterance(phrase);
       utter.lang = 'tr-TR';
       utter.rate = 1.02;

@@ -20,6 +20,7 @@ const DEFAULT_STATE = {
     tower: 0,
   },
   mode: 'stressfree', // 'stressfree' | 'hearts'
+  character: 'ece', // 'ece' | 'aziz'
   soundEnabled: true,
   voiceEnabled: true,
   unlockedStickers: [],
@@ -40,6 +41,7 @@ function loadState() {
       unlockedStickers: Array.isArray(parsed.unlockedStickers)
         ? parsed.unlockedStickers
         : [],
+      character: parsed.character === 'aziz' ? 'aziz' : 'ece',
     };
   } catch {
     return structuredClone(DEFAULT_STATE);
@@ -62,6 +64,11 @@ export function getState() {
 
 export function setMode(mode) {
   state.mode = mode === 'hearts' ? 'hearts' : 'stressfree';
+  save();
+}
+
+export function setCharacter(characterId) {
+  state.character = characterId === 'aziz' ? 'aziz' : 'ece';
   save();
 }
 
@@ -109,10 +116,11 @@ export function addStars(gameKey, count, currentRunScore) {
 }
 
 export function resetProgress() {
-  const { mode, soundEnabled, voiceEnabled } = state;
+  const { mode, character, soundEnabled, voiceEnabled } = state;
   state = {
     ...structuredClone(DEFAULT_STATE),
     mode,
+    character,
     soundEnabled,
     voiceEnabled,
   };
