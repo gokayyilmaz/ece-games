@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Ece'nin Oyun Dünyası ✨</title>
-  <meta name="description" content="4 yaşındaki Ece için tek tuş ve mobil dokunmatikle oynanabilen 3 sevimli mini oyun!">
+  <meta name="description" content="4 yaşındaki çocuklar için tek tuş ve mobil dokunmatikle oynanabilen 6 sevimli mini oyun!">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='50' font-size='48'%3E%F0%9F%A6%8B%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=3">
+  <link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
   <!-- Arka plan süsleri -->
@@ -40,7 +40,7 @@
       <button id="stickers-btn" class="pill-btn icon-pill stickers-btn" type="button" aria-label="Çıkartma albümü">
         <span aria-hidden="true">🏆</span>
         <span class="pill-label">Çıkartmalar</span>
-        <span id="stickers-count" class="stickers-count">0/6</span>
+        <span id="stickers-count" class="stickers-count">0/9</span>
       </button>
       <button id="sound-btn" class="pill-btn icon-only" type="button" aria-label="Sesi kapat" aria-pressed="false">
         <span id="sound-icon" aria-hidden="true">🔊</span>
@@ -139,6 +139,57 @@
             <span class="play-chip" aria-hidden="true">Oyna ▶</span>
           </div>
         </button>
+
+        <button class="game-card card-fishing" type="button" data-game="fishing" role="listitem">
+          <div class="card-art" aria-hidden="true">
+            <span class="card-emoji-main">🎣</span>
+            <span class="card-emoji-sub s-a">🐠</span>
+            <span class="card-emoji-sub s-b">⭐</span>
+            <span class="card-emoji-sub s-c">🫧</span>
+          </div>
+          <div class="card-body">
+            <h2>Yıldız Balıkçısı</h2>
+            <p>Oltanı at, mutlu balıkları yakala!</p>
+          </div>
+          <div class="card-footer">
+            <span class="card-best">En iyi: <strong id="best-fishing">0</strong> ⭐</span>
+            <span class="play-chip" aria-hidden="true">Oyna ▶</span>
+          </div>
+        </button>
+
+        <button class="game-card card-road" type="button" data-game="road" role="listitem">
+          <div class="card-art" aria-hidden="true">
+            <span class="card-emoji-main">🚗</span>
+            <span class="card-emoji-sub s-a">🦆</span>
+            <span class="card-emoji-sub s-b">⭐</span>
+            <span class="card-emoji-sub s-c">🏁</span>
+          </div>
+          <div class="card-body">
+            <h2>Yıldız Yolu</h2>
+            <p>Şerit değiştir, yıldızları topla!</p>
+          </div>
+          <div class="card-footer">
+            <span class="card-best">En iyi: <strong id="best-road">0</strong> ⭐</span>
+            <span class="play-chip" aria-hidden="true">Oyna ▶</span>
+          </div>
+        </button>
+
+        <button class="game-card card-space" type="button" data-game="space" role="listitem">
+          <div class="card-art" aria-hidden="true">
+            <span class="card-emoji-main">🪐</span>
+            <span class="card-emoji-sub s-a">🚀</span>
+            <span class="card-emoji-sub s-b">🌙</span>
+            <span class="card-emoji-sub s-c">✨</span>
+          </div>
+          <div class="card-body">
+            <h2>Uzay Gezegenleri</h2>
+            <p>Gezegenden gezegene uç!</p>
+          </div>
+          <div class="card-footer">
+            <span class="card-best">En iyi: <strong id="best-space">0</strong> ⭐</span>
+            <span class="play-chip" aria-hidden="true">Oyna ▶</span>
+          </div>
+        </button>
       </div>
     </section>
 
@@ -198,6 +249,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="js/app.js?v=3"></script>
+  <script type="module" src="js/app.js?v=4"></script>
 </body>
 </html>

@@ -10,6 +10,9 @@ export const STICKERS = [
   { id: 'star', emoji: '⭐', name: 'Süper Yıldız', cost: 50, color: '#fef08a' },
   { id: 'crown', emoji: '👑', name: 'Masal Tacı', cost: 75, color: '#fbcfe8' },
   { id: 'unicorn', emoji: '🦄', name: 'Tekboynuz', cost: 100, color: '#e9d5ff' },
+  { id: 'fish', emoji: '🐠', name: 'Altın Balık', cost: 130, color: '#a5f3fc' },
+  { id: 'car', emoji: '🚗', name: 'Süper Araba', cost: 165, color: '#fecaca' },
+  { id: 'rocket', emoji: '🚀', name: 'Uzay Roketi', cost: 200, color: '#c7d2fe' },
 ];
 
 const DEFAULT_STATE = {
@@ -18,6 +21,9 @@ const DEFAULT_STATE = {
     forest: 0,
     butterfly: 0,
     tower: 0,
+    fishing: 0,
+    road: 0,
+    space: 0,
   },
   mode: 'stressfree', // 'stressfree' | 'hearts'
   character: 'ece', // 'ece' | 'aziz'

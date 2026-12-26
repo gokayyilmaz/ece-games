@@ -200,6 +200,30 @@ class SoundManager {
     });
   }
 
+  playSplash() {
+    this.unlock();
+    this._tone(320, { type: 'sine', duration: 0.14, gain: 0.13, slideTo: 580 });
+    this._tone(520, { type: 'triangle', start: 0.05, duration: 0.13, gain: 0.09, slideTo: 300 });
+  }
+
+  playWhoosh() {
+    this.unlock();
+    this._tone(360, { type: 'triangle', duration: 0.12, gain: 0.12, slideTo: 640 });
+    this._tone(540, { type: 'sine', start: 0.03, duration: 0.11, gain: 0.08, slideTo: 720 });
+  }
+
+  playSqueak() {
+    this.unlock();
+    this._tone(760, { type: 'sine', duration: 0.08, gain: 0.13, slideTo: 1060 });
+    this._tone(1060, { type: 'sine', start: 0.07, duration: 0.1, gain: 0.12, slideTo: 660 });
+  }
+
+  playRocket() {
+    this.unlock();
+    this._tone(240, { type: 'triangle', duration: 0.22, gain: 0.14, slideTo: 760 });
+    this._tone(740, { type: 'sine', start: 0.06, duration: 0.18, gain: 0.1, slideTo: 1180 });
+  }
+
   speakPraise(customText = null, force = false) {
     if (!this.soundEnabled || !this.voiceEnabled) return;
     if (!('speechSynthesis' in window)) return;

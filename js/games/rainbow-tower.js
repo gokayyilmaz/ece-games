@@ -2,7 +2,7 @@
  * Oyun 3: 🌈 Gökkuşağı Kulesi
  * Yukarıda yavaşça sallanan renkli blokları tek tuş/dokunuşla üst üste bırak!
  */
-import { drawCloud, drawRoundedRect, drawSpriteBottom, drawStar, lerpColor } from '../engine.js';
+import { drawCloud, drawRoundedRect, drawSpriteBottom, drawStar, lerpColor } from '../engine.js?v=4';
 
 const BLOCK_COLORS = [
   { top: '#ff85b3', side: '#f45b92' },

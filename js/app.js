@@ -1,12 +1,15 @@
 /**
  * Ece'nin Oyun Dünyası — Ana Uygulama Kontrolcüsü
  */
-import { sound } from './audio.js';
-import { getCharacter } from './characters.js';
-import { GameEngine, loadSprites } from './engine.js';
-import { ButterflyFlyGame } from './games/butterfly-fly.js';
-import { ForestJumpGame } from './games/forest-jump.js';
-import { RainbowTowerGame } from './games/rainbow-tower.js';
+import { sound } from './audio.js?v=4';
+import { getCharacter } from './characters.js?v=4';
+import { GameEngine, loadSprites } from './engine.js?v=4';
+import { ButterflyFlyGame } from './games/butterfly-fly.js?v=4';
+import { ForestJumpGame } from './games/forest-jump.js?v=4';
+import { RainbowTowerGame } from './games/rainbow-tower.js?v=4';
+import { SpacePlanetsGame } from './games/space-planets.js?v=4';
+import { StarFishingGame } from './games/star-fishing.js?v=4';
+import { StarRoadGame } from './games/star-road.js?v=4';
 import {
   STICKERS,
   addStars,
@@ -14,12 +17,15 @@ import {
   setCharacter,
   setMode,
   setSoundEnabled,
-} from './storage.js?v=3';
+} from './storage.js?v=4';
 
 const GAME_META = {
   forest: { title: 'Ormanda Zıpla', hint: 'Zıplamak için Boşluk veya Dokun! (2x = Kelebek Çırpışı)' },
   butterfly: { title: 'Kelebekle Uç', hint: 'Uçmak için Boşluk veya Ekrana Dokun! 🦋' },
   tower: { title: 'Gökkuşağı Kulesi', hint: 'Bloğu bırakmak için Boşluk veya Dokun! 🌈' },
+  fishing: { title: 'Yıldız Balıkçısı', hint: 'Oltayı atmak için Boşluk veya Dokun! 🎣' },
+  road: { title: 'Yıldız Yolu', hint: 'Şerit değiştirmek için Boşluk veya Dokun! 🚗' },
+  space: { title: 'Uzay Gezegenleri', hint: 'Altın köprü parlayınca Boşluk veya Dokun! 🚀' },
 };
 
 const els = {
@@ -31,6 +37,9 @@ const els = {
   bestForest: document.getElementById('best-forest'),
   bestButterfly: document.getElementById('best-butterfly'),
   bestTower: document.getElementById('best-tower'),
+  bestFishing: document.getElementById('best-fishing'),
+  bestRoad: document.getElementById('best-road'),
+  bestSpace: document.getElementById('best-space'),
   soundBtn: document.getElementById('sound-btn'),
   soundIcon: document.getElementById('sound-icon'),
   stickersBtn: document.getElementById('stickers-btn'),
@@ -90,6 +99,7 @@ const gameHooks = {
     const charId = getState().character;
     return spritesByChar[charId] || spritesByChar.ece || {};
   },
+  getCharacterId: () => getState().character,
   particles: engine.particles,
   sound,
   getMode: () => getState().mode,
@@ -133,6 +143,9 @@ const games = {
   forest: new ForestJumpGame(gameHooks),
   butterfly: new ButterflyFlyGame(gameHooks),
   tower: new RainbowTowerGame(gameHooks),
+  fishing: new StarFishingGame(gameHooks),
+  road: new StarRoadGame(gameHooks),
+  space: new SpacePlanetsGame(gameHooks),
 };
 
 function syncCounters() {
@@ -145,6 +158,9 @@ function syncCounters() {
   els.bestForest.textContent = String(st.bestScores.forest || 0);
   els.bestButterfly.textContent = String(st.bestScores.butterfly || 0);
   els.bestTower.textContent = String(st.bestScores.tower || 0);
+  els.bestFishing.textContent = String(st.bestScores.fishing || 0);
+  els.bestRoad.textContent = String(st.bestScores.road || 0);
+  els.bestSpace.textContent = String(st.bestScores.space || 0);
 }
 
 function syncModeUI() {
@@ -190,6 +206,9 @@ function syncCharacterUI() {
   }
   if (els.roundTitle) {
     els.roundTitle.textContent = char.roundTitle;
+  }
+  if (els.canvas) {
+    els.canvas.setAttribute('aria-label', `${char.name} oyun alanı. Oynamak için boşluk tuşuna basın veya ekrana dokunun.`);
   }
   els.charButtons.forEach((btn) => {
     const checked = btn.dataset.character === char.id;

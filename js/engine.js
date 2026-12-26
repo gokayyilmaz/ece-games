@@ -1,7 +1,7 @@
 /**
  * Ece'nin Oyun Dünyası — Ortak Oyun Motoru, Görsel Yükleyici & Parçacık Sistemi
  */
-import { CHARACTERS } from './characters.js';
+import { CHARACTERS } from './characters.js?v=4';
 
 export const SPRITE_PATHS = CHARACTERS.ece.sprites;
 
@@ -60,8 +60,18 @@ export class ParticleSystem {
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed - (kind === 'confetti' ? 140 : 50),
         life: 0,
-        maxLife: kind === 'confetti' ? 1.1 + Math.random() * 0.5 : 0.55 + Math.random() * 0.4,
-        size: kind === 'puff' ? 10 + Math.random() * 14 : 6 + Math.random() * 8,
+        maxLife:
+          kind === 'confetti'
+            ? 1.1 + Math.random() * 0.5
+            : kind === 'bubble'
+              ? 0.7 + Math.random() * 0.4
+              : 0.55 + Math.random() * 0.4,
+        size:
+          kind === 'puff'
+            ? 10 + Math.random() * 14
+            : kind === 'bubble'
+              ? 6 + Math.random() * 10
+              : 6 + Math.random() * 8,
         color:
           kind === 'star'
             ? '#ffd94a'
@@ -69,12 +79,21 @@ export class ParticleSystem {
               ? '#c084fc'
               : kind === 'puff'
                 ? 'rgba(255,255,255,0.9)'
-                : kind === 'heart'
-                  ? '#ff6fae'
-                  : confettiColors[i % confettiColors.length],
+                : kind === 'bubble'
+                  ? 'rgba(255, 255, 255, 0.72)'
+                  : kind === 'heart'
+                    ? '#ff6fae'
+                    : confettiColors[i % confettiColors.length],
         rot: Math.random() * Math.PI * 2,
         vrot: (Math.random() - 0.5) * 8,
-        gravity: kind === 'puff' ? -30 : kind === 'confetti' ? 420 : 220,
+        gravity:
+          kind === 'bubble'
+            ? -55
+            : kind === 'puff'
+              ? -30
+              : kind === 'confetti'
+                ? 420
+                : 220,
       });
     }
   }
@@ -144,6 +163,19 @@ export class ParticleSystem {
       } else if (p.kind === 'confetti') {
         ctx.fillStyle = p.color;
         ctx.fillRect(-p.size * 0.6, -p.size * 0.35, p.size * 1.2, p.size * 0.7);
+      } else if (p.kind === 'bubble') {
+        const s = p.size * (0.9 + t * 0.35);
+        ctx.fillStyle = 'rgba(186, 230, 253, 0.45)';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, Math.max(1.5, s), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.beginPath();
+        ctx.arc(-s * 0.32, -s * 0.32, Math.max(1, s * 0.24), 0, Math.PI * 2);
+        ctx.fill();
       } else if (p.kind === 'puff' || p.kind === 'trail') {
         const s = p.kind === 'puff' ? p.size * (0.8 + t * 0.9) : p.size * (1 - t * 0.5);
         ctx.fillStyle = p.color;
